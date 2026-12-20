@@ -465,6 +465,7 @@ body:has(.game[data-screen="name"]) { background:#f7e5d7 }
 .mission-card strong { color:#fff0c8; font-size:14px; font-weight:930; line-height:1.14 }
 .mission-card span { color:#e0f3fc; font-size:11px; line-height:1.3; text-wrap:pretty }
 .bossbar #bossName { color:var(--boss-color,#fca7db) }
+.hud:has(.bossbar:not([hidden])) .run-notice { justify-self:end; max-width:calc(100% - clamp(102px,31vw,146px)); text-wrap:pretty }
 .result-screen.with-mission { grid-template-rows:auto auto minmax(0,1fr) auto auto auto }
 .result-mission { color:#fff0cf; border-inline-start:2px solid #f3ba79; background:#1716299c; border-radius:4px;
   margin:0; padding:6px 9px; font-size:clamp(11px,3vw,13px); line-height:1.35; text-wrap:pretty }
