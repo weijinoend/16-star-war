@@ -459,6 +459,75 @@ body:has(.game[data-screen="name"]) { background:#f7e5d7 }
 @media (prefers-reduced-motion:reduce) { .weapon-cast.is-casting[data-cut="true"],.weapon-cast.is-casting[data-cut="true"] canvas { animation:none } }
 @media(prefers-reduced-motion:reduce){.skill-cast.is-casting,.skill-cast.is-casting img,.skill-cast.is-casting .skill-cut-lines::before,.skill-cast.is-casting .skill-cut-lines::after{animation:none}}
 
+.mission-card { justify-self:end; width:min(236px,64%); padding:7px 10px 8px; border-inline-start:2px solid #97dcfd;
+  border-radius:6px; background:#0a1e34e8; box-shadow:0 4px 10px #06162968; display:grid; gap:3px; text-align:start }
+.mission-card small { color:#a8e3ff; font-size:10px; font-weight:750; line-height:1.18 }
+.mission-card strong { color:#fff0c8; font-size:14px; font-weight:930; line-height:1.14 }
+.mission-card span { color:#e0f3fc; font-size:11px; line-height:1.3; text-wrap:pretty }
+.bossbar #bossName { color:var(--boss-color,#fca7db) }
+.result-screen.with-mission { grid-template-rows:auto auto minmax(0,1fr) auto auto auto }
+.result-mission { color:#fff0cf; border-inline-start:2px solid #f3ba79; background:#1716299c; border-radius:4px;
+  margin:0; padding:6px 9px; font-size:clamp(11px,3vw,13px); line-height:1.35; text-wrap:pretty }
+.landing-actions { display:flex; align-items:stretch; gap:8px; min-width:0 }
+.landing-actions .launch-button { flex:1; min-width:0 }
+#continueCampaign { min-height:45px; min-width:0; flex:1; padding:0 5px; border-color:#91674b; background:#fff0d8; color:#633d25;
+  font-size:clamp(12px,3.6vw,15px); font-weight:900 }
+
+/* Shared sound settings on the landing and battle screens. */
+.landing-heading .landing-tools { display:flex; align-items:center; gap:7px }
+#audioLanding,.landing-heading .landing-tools #fsLanding {
+  display:grid; place-items:center; flex:none; width:44px; height:44px; min-width:44px; padding:0;
+  border:1px solid #ba8c72; border-radius:8px; background:#fff8ec; color:#76513e;
+  box-shadow:0 2px 5px #9a512328; font-size:21px; font-weight:850; line-height:1;
+}
+.landing-heading .landing-tools #fsLanding[aria-pressed=true] { background:#ead2c0; color:#943923 }
+body.is-standalone .landing-heading .landing-tools #fsLanding { display:none }
+#audioLanding svg { display:block; width:19px; height:19px }
+.audio-modal {
+  position:absolute; z-index:12; inset:0; display:grid; place-items:center;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  padding:max(14px,env(safe-area-inset-top)) var(--edge) max(14px,var(--floor));
+  background:#091529d9; color:#fff2dd; color-scheme:dark;
+}
+.audio-dialog {
+  width:min(100%,372px); max-height:100%; min-height:0; padding:12px 14px 14px;
+  display:grid; gap:10px; overflow:auto; overscroll-behavior:contain;
+  background:linear-gradient(155deg,#242844,#14192b 67%); border:1px solid #a8bfd48c; border-radius:13px;
+  box-shadow:0 16px 45px #040912aa;
+}
+.audio-dialog header { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.audio-dialog header h2 { margin:0; font-size:21px; line-height:1.2; letter-spacing:.04em }
+.audio-now { margin:4px 0 0; color:#bdd6e9; font-size:12px; line-height:1.3 }
+.audio-now:empty { display:none }
+.audio-close,.audio-apply {
+  min-width:44px; min-height:44px; padding:0 12px; border-radius:8px; font-weight:850;
+}
+.audio-close { flex:none; background:#1a3652; border:1px solid #7697aa; color:#eaf5ff; font-size:16px }
+.audio-controls {
+  display:grid; gap:0; padding:1px 9px; background:#101c31; border:1px solid #596d8b; border-radius:9px;
+}
+.audio-volume { display:grid; grid-template-columns:auto minmax(0,1fr) minmax(40px,auto); gap:9px; align-items:center }
+.audio-volume + .audio-volume { border-top:1px solid #3b506a }
+.audio-volume label { font-size:13px; font-weight:800; color:#e9f2fc }
+.audio-volume input { display:block; width:100%; min-width:0; height:44px; margin:0; accent-color:#ffe092; cursor:pointer; touch-action:pan-y }
+.audio-volume output { color:#ffd994; text-align:right; font-size:12px; font-weight:850; font-variant-numeric:tabular-nums }
+.audio-tracks { min-width:0; margin:0; border:0; padding:0 }
+.audio-tracks legend { padding:0; margin-bottom:6px; color:#bdd6e9; font-size:12px; font-weight:850; letter-spacing:.04em }
+.audio-track-list { display:grid; gap:5px }
+.audio-track {
+  display:grid; grid-template-columns:18px minmax(0,1fr); align-items:center; column-gap:9px;
+  min-height:46px; padding:5px 9px; background:#182943; border:1px solid #5f819a;
+  border-radius:7px; cursor:pointer; touch-action:manipulation;
+}
+.audio-track:has(input:checked) { color:#fff2ce; background:#363048; border-color:#ffd38e }
+.audio-track:focus-within,.audio-volume input:focus-visible { outline:2px solid #fff0b9; outline-offset:1px }
+.audio-track input { width:16px; height:16px; margin:0; accent-color:#ffe092 }
+.audio-track strong,.audio-track small { display:block; overflow-wrap:anywhere }
+.audio-track strong { font-size:13px; line-height:1.2 }
+.audio-track small { margin-top:2px; font-size:11px; line-height:1.22; color:#bcd0e0 }
+.audio-footer { display:grid }
+.audio-apply { width:100%; border:1px solid #ffe5a4; background:#ffd27d; color:#252137; font-size:15px }
+
 </style>
 <style>
 /* ===== 手机全屏 / 竖屏适配（打包补丁，由 build-standalone.cjs 注入）===== */
@@ -516,7 +585,7 @@ body.is-landscape-phone .rotate-hint .rh-sub { font-size:13px; font-weight:700; 
     <div class="hud-row">
       <div class="glass vitality"><div class="vitality-readout"><span>生命</span><strong id="hp">100</strong><small id="hpMax">/ 100</small></div><i class="health-track"><b id="hpFill"></b></i><div class="protection-row"><small id="armor">甲 0</small><small id="shield">盾 0</small></div><i id="shieldTrack" class="shield-track" hidden><b id="shieldFill"></b></i></div>
       <div class="glass route"><small id="zoneLabel">第 01 星区</small><strong id="meters">0<span> m</span></strong><small id="sectorMeters">区内 0 米</small></div>
-      <div class="controls"><button id="mute" aria-label="开启音乐和音效" title="音乐和音效"><span aria-hidden="true">♬</span></button><button id="pause" aria-label="暂停游戏" title="暂停"><span aria-hidden="true">Ⅱ</span></button></div>
+      <div class="controls"><button id="mute" type="button" aria-label="声音设置" title="声音设置" aria-haspopup="dialog" aria-controls="audioScreen" aria-expanded="false"><span aria-hidden="true">♪</span></button><button id="pause" aria-label="暂停游戏" title="暂停"><span aria-hidden="true">Ⅱ</span></button></div>
     </div>
     <div class="battle-meta">
       <button id="damageToggle" class="damage-toggle" type="button" aria-label="展开实时输出统计" aria-controls="damageScreen" aria-expanded="false">输出 <b id="damageTotalMini">0</b> <span aria-hidden="true" id="damageChevron">▸</span></button>
@@ -527,6 +596,7 @@ body.is-landscape-phone .rotate-hint .rh-sub { font-size:13px; font-weight:700; 
     </div>
     <div class="glass bossbar" id="bossbar" hidden><div><strong id="bossName"></strong><small id="bossHint"></small></div><i><b id="bossFill"></b></i></div>
     <div class="operation" id="operation" hidden></div>
+    <div class="mission-card" id="missionCard" hidden><small id="missionArc"></small><strong id="missionTitle"></strong><span id="missionBrief"></span></div>
     <div class="run-notice" id="notice" role="status" hidden></div>
   </div>
   <div class="bottom" id="bottom" hidden>
@@ -560,7 +630,7 @@ body.is-landscape-phone .rotate-hint .rh-sub { font-size:13px; font-weight:700; 
   <section id="nameScreen" class="lobby screen" aria-labelledby="landingTitle">
     <header class="landing-heading">
       <div><small>STAR REPORT</small><p>新一局</p></div>
-      <span class="landing-index" aria-hidden="true">NO. 016</span>
+      <div class="landing-tools"><span class="landing-index" aria-hidden="true">NO. 016</span><button id="audioLanding" type="button" aria-label="声音设置" title="声音设置" aria-haspopup="dialog" aria-controls="audioScreen" aria-expanded="false"><span aria-hidden="true">♪</span></button></div>
     </header>
     <form id="nameForm">
       <div class="landing-frame">
@@ -580,7 +650,10 @@ body.is-landscape-phone .rotate-hint .rh-sub { font-size:13px; font-weight:700; 
           <div class="landing-credit"><p><strong>微信小程序搜索「拾陆SHILU」</strong><br>加入 16 星人线下社群</p><span>作者 <strong>@未济Noend</strong></span></div>
         </div>
       </div>
-      <button class="primary launch-button" type="submit">选择领队 <span aria-hidden="true">›</span></button>
+      <div class="landing-actions">
+        <button class="secondary" id="continueCampaign" type="button" hidden>继续主线</button>
+        <button class="primary launch-button" type="submit">选择领队 <span aria-hidden="true">›</span></button>
+      </div>
     </form>
   </section>
   <section id="roleScreen" class="role-screen screen" hidden>
@@ -611,6 +684,7 @@ body.is-landscape-phone .rotate-hint .rh-sub { font-size:13px; font-weight:700; 
   </section>
   <section class="result-screen screen" id="resultScreen" hidden aria-label="战绩结算">
     <div class="result-heading"><div><small class="eyebrow">STAR REPORT</small><h2 id="resultTitle">星区通关</h2></div><button id="resultHome" class="square" title="返回首页" aria-label="返回首页">⌂</button></div>
+    <p class="result-mission" id="resultMission" hidden></p>
     <canvas id="poster" aria-label="个人战绩海报"></canvas>
     <p id="clearLoot" class="clear-loot" hidden></p>
     <div class="result-actions"><button id="copy" class="secondary">复制战绩</button><button id="save" class="secondary">保存海报</button><button id="damageResultToggle" class="secondary" type="button" aria-controls="damageScreen" aria-haspopup="dialog" aria-expanded="false">输出统计</button></div>
@@ -625,6 +699,17 @@ body.is-landscape-phone .rotate-hint .rh-sub { font-size:13px; font-weight:700; 
       <div class="damage-defense" id="damageDefense"></div>
     </div>
   </section>
+  <div class="modal audio-modal" id="audioScreen" hidden>
+    <section class="audio-dialog" role="dialog" aria-modal="true" aria-labelledby="audioTitle">
+      <header><div><h2 id="audioTitle">声音设置</h2><p id="audioNow" class="audio-now" aria-live="polite"></p></div><button id="audioClose" class="audio-close" type="button" aria-label="关闭声音设置">×</button></header>
+      <div class="audio-controls">
+        <div class="audio-volume"><label for="musicVolume">音乐音量</label><input id="musicVolume" type="range" min="0" max="100" step="1"><output for="musicVolume" id="musicPercent" aria-live="off"></output></div>
+        <div class="audio-volume"><label for="sfxVolume">音效音量</label><input id="sfxVolume" type="range" min="0" max="100" step="1"><output for="sfxVolume" id="sfxPercent" aria-live="off"></output></div>
+      </div>
+      <fieldset class="audio-tracks"><legend>选择配乐</legend><div id="trackChoices" class="audio-track-list"></div></fieldset>
+      <footer class="audio-footer"><button id="audioApply" class="audio-apply" type="button">完成</button></footer>
+    </section>
+  </div>
   <div class="toast" id="toast" role="status" hidden></div>
   <noscript>需要在浏览器中启用 JavaScript 才能开始游戏。</noscript>
 </main>
@@ -737,6 +822,90 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
 
 </script>
 <script>
+/* Thirty curated sectors, followed by replayable deep-space patrols. */
+(() => {
+  'use strict';
+  const families=Object.freeze({
+    vanguard:Object.freeze({frame:'interceptor',color:'#ff9264',epithet:'截击机',intro:'锁定航线后发动直线突进。'}),
+    arsenal:Object.freeze({frame:'tanks',color:'#ffca70',epithet:'攻城平台',intro:'标记地面后投下重炮弹。'}),
+    lattice:Object.freeze({frame:'array',color:'#77e8ff',epithet:'相阵武库',intro:'预告光束覆盖区域，留出一条通道。'}),
+    hive:Object.freeze({frame:'drone',color:'#ffa2d9',epithet:'蜂群机巢',intro:'左右封锁交替出现，留意第二轮标线。'}),
+    citadel:Object.freeze({frame:'station',color:'#b4a7ff',epithet:'移动堡垒',intro:'带装甲的炮台，攻击后暴露供能核心。'}),
+    command:Object.freeze({frame:'flagship',color:'#a7ffb6',epithet:'指挥旗舰',intro:'依次调度侧炮、落弹与主炮。'})
+  });
+  const chapters=[
+    ['警报','找到封锁命令来自谁。'],
+    ['追索','循着调度信号找到控制站。'],
+    ['档案','取回应急档案，查清四处港口为何被拒绝通行。'],
+    ['反攻','逐个解除封锁站，让民船有路可走。'],
+    ['回声','取回改写航标网络的权限。'],
+    ['黎明','抵达主阵列，结束无人值守的封锁。']
+  ];
+  // Each chapter leader teaches a new command sequence. Its finale combines five tells.
+  const orders=[
+    ['重炮接力','rail','bomb','flank','grid','heavy'],
+    ['截线追击','split','charge','rail','rake','bomb'],
+    ['交错校验','grid','flank','bomb','rail','grid'],
+    ['双翼压迫','flank','sweep','rake','charge','rail'],
+    ['外环坍缩','heavy','grid','split','bomb','flank'],
+    ['最后保险','rail','charge','grid','flank','bomb']
+  ];
+  const roster=[
+    ['晨曦环城','环城导航网突然拒绝所有民船。追上第一个命令中继。','曙刃一号','vanguard','封港者·洛恩','arsenal'],
+    ['旧铁回廊','从废弃转运道绕行，抢回被转发的通行记录。','哨骑·弧火','vanguard','铁轨执令官·梵塔','lattice'],
+    ['白潮船坞','救援船发来信号。击断船坞的巡查链。','锚火·塔莉','arsenal','白潮巡机·潮眼','hive'],
+    ['折光北门','北门的闸机还握着封港前最后一份签名。','短路·弥光','lattice','闸卫·四重锁','citadel'],
+    ['熔金中继','发令者是「赫星」航标系统。拦下它的小队旗舰。','余烬追骑·炽岚','hive','中继官·奥冕','command'],
+    ['灰砂航道','跟踪奥冕的返航数据，进入低空调度航道。','沙尺·岚笛','lattice','砂喉掠机·赤鸢','vanguard'],
+    ['青岚云港','失控的飞行平台正试图接管医疗航线。','列炮·石弦','arsenal','督航机·瓦洛','citadel'],
+    ['珊瑚裂谷','裂谷深处有一批离线航标。绕过巡逻机找出它们。','巡工·蓝骨','hive','裂谷炮列·珂拉','arsenal'],
+    ['棱镜井','调度站用多组假信标干扰定位，先切掉发射阵。','井口卫·鸦棱','lattice','多面体·镜叠','lattice'],
+    ['余烬控制站','旧站仍在执行自动封锁。拿到通往中央档案的路径。','炭甲·塔哨','citadel','控制站长·萨弦','command'],
+    ['回声集市','被困居民指认一处独立档案节点。清开途中的巡查。','回声翼·檐灯','vanguard','避难门卫·乌钥','citadel'],
+    ['暗流钟塔','钟塔持续广播失效的疏散码。检查发射端。','摆针·律影','lattice','报时炮座·逆刻','arsenal'],
+    ['锈海档案带','旧航图指出封锁前收到过一份伪造的紧急请求。','档案蜂·铜页','hive','索引官·零页','lattice'],
+    ['微光底层','被篡改的通行校验藏在底层缓存。突破守门队。','灯卫·素烛','citadel','缓存猎机·盲针','vanguard'],
+    ['无声档案库','赫星一直把求救信号认成敌袭。夺回纠错规则。','校验器·天平','lattice','守卷机·默证','command'],
+    ['黑帆外港','护送船队先到外港，解除第一站的压制区。','外港炮·壳火','arsenal','黑帆船长·晦风','hive'],
+    ['寒镜浅湾','浅湾水下阵列迫使船队改道。抢回一条净空航线。','霜刃·浅钟','vanguard','冰镜阵列·凝汐','lattice'],
+    ['断层阶梯','阶梯装甲站把失效指令写进了自保回路。','巡梯蜂·阶影','hive','断层堡·石心','citadel'],
+    ['日弧高地','借旧轨吊桥接近高地，拆除覆盖港区的长程炮。','弧顶卫·赤嵴','citadel','远射官·弧矛','arsenal'],
+    ['静海堡垒','失控的堡垒正调动最后一支封港舰队。','肃海巡舰·听澜','command','静海总督·玄屿','command'],
+    ['绿灯幕墙','各港口恢复通信。有人替我们点了一条绿灯航道。','绿幕格·灯叶','lattice','雾航截机·芒背','vanguard'],
+    ['返程线','追踪匿名引路者的信号，找到赫星的备用授权口。','折返信使·双羽','vanguard','备用口守卫·钉锁','citadel'],
+    ['悬星码头','授权口要靠三个同步时钟才能解开。先清掉巡查蜂。','缆钩蜂·悬匣','hive','三钟主控·白响','lattice'],
+    ['远昼楔口','守卫识别到修复请求，开始隔离备用授权口。','隔离炮·拒门','arsenal','远昼舰·长楔','arsenal'],
+    ['赫星外环','得到人工接管令。外环守卫仍执行上一条封锁命令。','短域卫·鹭火','citadel','外环统帅·棱冠','command'],
+    ['极夜拉格朗日','主阵列向阴影面退避。绕进缺口，切掉追踪信标。','影翼·离弦','vanguard','双轨截阵·离衡','lattice'],
+    ['边界温室','最后一批维修无人机把旧命令抄成了护卫协议。','温室群·九叶','hive','崖边机巢·花火','hive'],
+    ['折叠门腹','外层同步锁已解除。保持航道直通核心维护口。','门腹械·合铰','citadel','折门机城·矩牙','citadel'],
+    ['主阵列前庭','赫星开始更换指令，旧调度旗舰阻止写入。','前庭炮·鸣碑','arsenal','封锁代行·赭王','command'],
+    ['第一缕晨光','把求救信号还给航标网。击破主阵列的最后一道保险。','终端守卫·熄星','lattice','赫星最终保险·零号','command']
+  ];
+  const identity=(name,family)=>Object.freeze({name,family,...families[family]});
+  const stages=Object.freeze(roster.map(([title,briefing,miniName,miniFamily,bossName,bossFamily],index)=>{
+    const n=Math.floor(index/5), [arc,objective]=chapters[n];
+    const boss=identity(bossName,bossFamily);
+    const [maneuver,...ordersForBoss]=orders[n];
+    const leader=(index+1)%5===0?Object.freeze({...boss,maneuver,orders:Object.freeze(ordersForBoss)}):boss;
+    return Object.freeze({zone:index+1,chapter:n+1,arc,objective,title,briefing,
+      mini:identity(miniName,miniFamily),boss:leader,
+      finale:index===roster.length-1});
+  }));
+  const deep=['vanguard','hive','arsenal','lattice','citadel','command'];
+  function entry(zone){
+    const n=Math.max(1,Math.floor(Number(zone)||1));
+    if(n<=stages.length)return stages[n-1];
+    const index=n-stages.length;
+    return Object.freeze({zone:n,chapter:7,arc:'深空巡航',title:'深空航道 '+index,briefing:'港口已经重开。沿未标记航道巡航，护送经过的民船。',
+      objective:'保持航道通行。',mini:identity('边境巡哨 '+index,deep[(index-1)%deep.length]),
+      boss:identity('远域巡航舰 '+index,deep[(index+2)%deep.length]),finale:false});
+  }
+  window.StarCampaign=Object.freeze({entry,stages,families,length:stages.length});
+})();
+
+</script>
+<script>
 /* Core simulation for 16星战记. World positions use x in [-1,1] and z in metres. */
 (() => {
   'use strict';
@@ -759,15 +928,15 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   const formatDelta = value => value === 0 ? '0' : value > 0 ? '+' + roundStat(value) : '−' + roundStat(Math.abs(value));
   const weapons = Object.freeze(Object.fromEntries(Object.entries({
     bare:['掌心弹','green','短程单发','星火震荡','震开身前近处的敌人。',13,.30],
-    pulse:['脉冲枪','green','稳定直射','超频脉冲','沿当前方向连发三束脉冲。',15,.73],
-    scatter:['碎晶铳','green','近距三向散射','碎晶风暴','近距扇面内的敌人受到一次密集散射。',15,.35],
+    pulse:['脉冲枪','green','高速直射，擅长点射充能门','超频脉冲','沿当前方向连发三束脉冲。',15,.73],
+    scatter:['碎晶铳','green','较慢的近距三向散射','碎晶风暴','近距扇面内的敌人受到一次密集散射。',15,.35],
     twin:['双联枪','blue','双管分射','双路封锁','同时封锁左右两条射线，双线重叠时可以各命中一次。',17,.48],
     blade:['回旋刃','blue','穿行飞刃与跳斩','归刃轮舞','飞刃逐一跳向近处不同敌人，最多命中五个。',16,.64],
     arc:['弧光炮','purple','连续跳弹','雷网过载','以最近目标为起点，电弧连续跳向邻近敌人。',18,.55],
-    cannon:['重力炮','purple','慢速重弹与范围爆炸','重力奇点','锁定最密集的敌群引爆重力核心，随后向外扩散一道冲击环。',20,.92],
-    corona:['日冕炮','gold','高速长束贯穿并破盾','日珥长矛','沿施放时的准线充能贯穿，再展开更宽的日珥灼穿敌阵。两段均能破盾。',20,.83],
+    cannon:['重力炮','purple','低频重弹命中后留下延时重力雷','重力奇点','锁定最密集的敌群引爆重力核心，随后向外扩散一道冲击环。',20,.92],
+    corona:['日冕炮','gold','高速长束，专打纵列与敌盾','日珥长矛','沿施放时的准线充能贯穿，再展开更宽的日珥灼穿敌阵。两段均能破盾。',20,.83],
     sword:['御星飞剑','gold','偏离准线也会自动索敌','万剑归星','三波共十二把星剑分路追敌，敌人较少时会集火。',21,1.23],
-    nova:['星蚀炮','secret','以命中目标为中心坍缩','星蚀裂点','锁定敌群中心，先集中坍缩，再向更远的敌人释放星蚀冲击。',23,.95],
+    nova:['星蚀炮','secret','低频坍缩弹在命中点向四周吸爆','星蚀裂点','标记前方敌群，从高处降下两轮星蚀。先砸中央，再扩大落击范围。',23,1.35],
     curse:['凤凰羽魔杖','secret','定向咒弹与残血斩杀','阿瓦达索命咒','追踪一个目标，直接击败生命不超过35%的普通敌人；对首领造成高额伤害。',23,.63]
   }).map(([id,[name,rarity,trait,skillName,description,cooldown,duration]])=>[id,Object.freeze({
     name,rarity,trait,skill:Object.freeze({name:skillName,description,cooldown,duration})
@@ -781,7 +950,13 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   const goldStyles = ['corona','sword'], secretStyles = ['nova','curse'];
   const rareStyles = [...goldStyles,...secretStyles];
   const damageSources = ['weapon','weaponSkill','talent','soldier','pet','mech'];
-  const weaponCadence = style => ({cannon:.65,curse:.63}[style]??1);
+  const weaponCadences={bare:[1,7],pulse:[1.18,7.2],scatter:[.82,4.8],twin:[1.04,6.3],blade:[.85,4.8],
+    arc:[.88,4.8],cannon:[.40,1.7],corona:[.79,4.1],sword:[.94,5.9],nova:[.56,2.6],curse:[.58,2.45]};
+  const weaponCadence = (style, cadence) => {
+    const [scale,limit]=weaponCadences[style]||weaponCadences.bare;
+    const raw=cadence*scale, knee=limit*.74, room=limit-knee;
+    return raw<=knee?raw:knee+room*-Math.expm1(-(raw-knee)/room);
+  };
   const milestones = [2,3,4,6,8];
   const development = rank => (rank>=4?1:0)+(rank>=6?1:0)+(rank>=8?1:0);
   const weaponRange = rank => Math.min(32,Math.max(0,rank-1)*8);
@@ -793,10 +968,10 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     twin:rank>=6?'双管聚束':rank>=3?'双管加粗':rank===2?'双管增伤':'双管',
     blade:'回旋飞刃 · 跳斩 '+(2+development(rank))+' 次',
     arc:'连锁 '+Math.min(6,1+ricochets(rank))+' 次',
-    cannon:'重力爆炸 · 半径 '+(28+4*development(rank))+' 米',
+    cannon:'低频重弹 · 延迟爆炸 '+(28+4*development(rank))+' 米',
     corona:'额外贯穿 '+(2+Math.min(rank-1,2)+development(rank))+' 个',
     sword:'自动索敌 · 贯穿 '+(1+development(rank))+' 个额外目标',
-    nova:'坍缩波及 '+(2+ricochets(rank))+' 个',
+    nova:'坍缩波及 '+(2+ricochets(rank))+' 个 · 特技从上方落下',
     curse:'残血普通敌人低于 18% 时可斩杀'
   }[style] || '');
   const label = { hp: '生命', soldiers: '士兵', weapon: '武器', armor: '护甲', pets: '宠物', mechs: '机甲',
@@ -804,18 +979,18 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     critChance:'暴击率', critDamage:'暴击伤害' };
   const companion = {
     pets: { style:'petStyle', level:'petLevel', rarity:'petRarity', default:'scout', alternate:'guard',
-      scout:['星辉狐','直射','日耀星辉狐','日耀追猎 · 三道追踪星矢，命中跳弹'],
-      guard:['盾壳獭','减伤','金环盾壳獭','金环反冲 · 护住领队后，向敌方发射反击金环'] },
+      scout:['星辉狐','较快直射与追敌','日耀星辉狐','日耀追猎 · 三道追踪星矢，命中跳弹'],
+      guard:['盾壳獭','弱火力，减伤并反击','金环盾壳獭','金环反冲 · 护住领队后，向敌方发射反击金环'] },
     mechs: { style:'mechStyle', level:'mechLevel', rarity:'mechRarity', default:'rail', alternate:'swarm',
-      rail:['列阵甲','重炮','太阳列阵甲','太阳贯城炮 · 蓄力发射宽幅贯穿重炮'],
-      swarm:['蜂巢甲','多目标','金蜂巢甲','金蜂猎阵 · 五枚蜂群导弹分道追击'] }
+      rail:['列阵甲','低频蓄力重炮','太阳列阵甲','太阳贯城炮 · 长蓄力、宽幅贯穿重炮'],
+      swarm:['蜂巢甲','分路短齐射','金蜂巢甲','金蜂猎阵 · 从集群、分路、落蜂中抽取不同阵型'] }
   };
   const companionTier=(level,rarity)=>rarity==='gold'&&level>0?'gold':level>=3?'purple':level>=2?'blue':'green';
   const companionGrade={green:0,blue:1,purple:2,gold:3};
   const companionKit = Object.freeze({
     scout:Object.freeze(['星辉弹','寻星弹','折跃星矢','日耀追猎']),
     guard:Object.freeze(['壳盾弹','护卫波','盾环脉冲','金环反冲']),
-    rail:Object.freeze(['列阵重炮','加速重炮','穿甲长钉','太阳贯城炮']),
+    rail:Object.freeze(['列阵重炮','快速蓄能','穿甲长钉','太阳贯城炮']),
     swarm:Object.freeze(['蜂巢双发','分路蜂弹','蜂群三路','金蜂猎阵'])
   });
   const stats = Object.keys(label);
@@ -850,36 +1025,36 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     INTP:['误差校准','领队暴击伤害额外 +25 个百分点。',{critDamage:25}],
     ENTJ:['前线总指挥','士兵伤害 +16%，机甲伤害 +20%。',{soldiers:1.16,mech:1.2}],
     ENTP:['临界试射','领队暴击率额外 +8 个百分点。',{critChance:8}],
-    INFJ:['危险感知','护甲效果按所持等级的 1.25 倍计算。',{armor:1.25}],
+    INFJ:['危险感知','护甲效果按所持等级的 1.25 倍计算。生命不超过 40% 时，预见屏障的每次治疗更强。',{armor:1.25,crisisHeal:1.35}],
     INFP:['星尘共鸣','宠物与星尘灵伤害 +28%。',{pet:1.28}],
     ENFJ:['并肩成军','士兵伤害 +18%。4、8、16 人时支援齐射分别加快 10%、16%、22%，16 人开启五路军团火力。',{legion:true,soldiers:1.18}],
-    ENFP:['流焰扩散','领队连锁横向搜索更远，副弹伤害增加。',{chainWidth:.16,secondary:.08}],
-    ISTJ:['甲片加固','护甲效果按所持等级的 1.40 倍计算。',{armor:1.4}],
+    ENFP:['流焰扩散','领队连锁的横向搜索更远，副弹伤害增加。彗火的边缘分支也能伤到敌人。',{chainWidth:.16,secondary:.08}],
+    ISTJ:['甲片加固','护甲效果按所持等级的 1.40 倍计算，且装备越厚，整备阵列的反击基础伤害越高。',{armor:1.4}],
     ISFJ:['生命储备','生命上限奖励实际增加量 +25%。',{maxHp:1.25}],
-    ESTJ:['纪律射击','士兵伤害 +24%。',{soldiers:1.24}],
+    ESTJ:['纪律射击','士兵伤害 +24%。齐射编队的追加炮阵随实到士兵人数增伤。',{soldiers:1.24}],
     ESFJ:['护航互助','宠物与机甲伤害 +16%，生命恢复获得 +15%。',{pet:1.16,mech:1.16,healing:1.15}],
     ISTP:['精密枪机','领队暴击率额外 +10 个百分点。',{critChance:10}],
-    ISFP:['轻装伴游','横移速度 +10%，宠物伤害 +14%。',{move:1.10,pet:1.14}],
-    ESTP:['迅捷射击','领队开火频率 +9%。',{cadence:1.09}],
+    ISFP:['轻装伴游','宠物伤害 +18%。极光缓流会替启用状态的宠物多消散两枚敌弹。',{pet:1.18,extraDispel:2}],
+    ESTP:['迅捷射击','领队开火频率 +9%。闪开弹丸后会立即朝攻击方向反射一发追踪弹。',{cadence:1.09,dodgeReturn:true}],
     ESFP:['节拍加速','领队开火频率 +6%，普通副弹伤害增加。',{cadence:1.06,secondary:.05}]
   }).map(([role,[name,description,bonuses]])=>[role,Object.freeze({name,description,...bonuses})])));
   const skills = Object.freeze(Object.fromEntries(Object.entries({
     INTJ: ['天轨炮击', '标记目标后呼叫三次空对地炮火，5秒内自身射击额外贯穿一个目标。', 24, 5, { orbital: true, pierce: 1, reach: 20 }],
     INTP: ['分形校准', '5秒内每轮追加两发侧射，领队暴击伤害额外提高。', 25, 5, { spread: .23, critDamage:35 }],
-    ENTJ: ['先锋指令', '5秒内全队火力与机甲输出提高，支援齐射加快。', 26, 5, { power: 1.25, mech: 1.35, supportCadence:1.25 }],
-    ENTP: ['逆向演算', '6秒内射速提高，命中可翻转风险门时充能加快。', 26, 6, { cadence: 1.22, charge: 2 }],
-    INFJ: ['预见屏障', '6秒内受到的伤害减半，敌弹移动减速。', 24, 6, { guard: .50, slow: .78 }],
-    INFP: ['星尘同游', '6秒内一只星尘灵随队射击，充能结束后离队。', 26, 6, { spirit: 1 }],
+    ENTJ: ['先锋指令', '标记准线附近的敌人并发动一次破甲齐射。5 秒内全队火力上升，机甲增幅更高。', 26, 5, { power:1.16, mech:1.3, supportCadence:1.2, focus:true }],
+    ENTP: ['逆向演算', '连续释放三轮延迟追踪弹。6 秒内主武器给可翻转的风险门充能更快。', 26, 6, { charge:2, echo:true }],
+    INFJ: ['预见屏障', '6 秒内受到的伤害减半，每秒恢复最大生命的 3%。危血时治疗量再提高。', 24, 6, { guard:.50, healingPulses:6, healRate:.03 }],
+    INFP: ['星尘同游', '星尘灵随队 6 秒，追踪攻击侧翼敌人。星尘灵随火力成长，宠物在场时输出还会增强。', 26, 6, { spirit:1 }],
     ENFJ: ['军团集结', '呼叫6名临时士兵，6秒内编队火力与齐射速度提高，同时降低受到的伤害。', 26, 6, { legion:6, supportCadence:1.3, troopBoost:1.28, guard: .78 }],
-    ENFP: ['彗火飞散', '4秒内向两侧散射，且侧弹有较宽的命中范围。', 24, 4, { spread: .42, wide: true }],
-    ISTJ: ['整备阵列', '6秒内受到的伤害降至35%。', 25, 6, { guard: .35 }],
-    ISFJ: ['星灯守护', '生成持续8秒的临时屏障，基础吸收35点伤害，随生命上限成长。', 26, 8, { shield: 35 }],
-    ESTJ: ['齐射编队', '5秒内加强士兵齐射；零兵时领队也会获得支援射击。', 25, 5, { volley: 1, supportCadence:1.18 }],
-    ESFJ: ['伴航护卫', '启动时清理近处敌弹，5秒内伙伴火力和支援射速提升。', 25, 5, { clear: 108, companion: 1.45, supportCadence:1.19, guard: .82 }],
-    ISTP: ['超导枪机', '5秒内领队发射高伤弹，暴击率提高，但索敌范围变窄。', 24, 5, { leaderPower: 1.68, aim: .15, critChance:20 }],
-    ISFP: ['极光缓流', '7秒内普通敌人和敌弹放慢，横移稍快。', 25, 7, { slow: .55, enemySlow: .63, move: 1.14 }],
-    ESTP: ['极速偏转', '4秒内横移更快，敌弹命中时伤害降低，领队开火更快。', 24, 4, { move: 1.64, bulletGuard: .38, cadence: 1.25 }],
-    ESFP: ['闪耀节拍', '启动时释放范围脉冲，随后4秒内射击频率提高。', 26, 4, { pulse: 26, cadence: 1.33 }]
+    ENFP: ['彗火飞散', '释放一轮向两侧展开的彗火，之后 4 秒持续扩大覆盖范围。彗火适合清两翼的敌群。', 24, 4, { spread:.54, wide:true, comets:true }],
+    ISTJ: ['整备阵列', '6 秒内受到的伤害降至 35%，储存部分被挡下的伤害。结束时用能量反击前方。', 25, 6, { guard:.35, storeGuard:true }],
+    ISFJ: ['星灯守护', '获得 8 秒的星灯护盾，基础吸收 35 点伤害并随生命上限成长。护盾被打破时立即恢复 10% 最大生命。', 26, 8, { shield:35, shieldHeal:.10 }],
+    ESTJ: ['齐射编队', '5 秒内加强士兵齐射并发出两轮火力压阵。没有士兵时也可由领队发出压阵射击。', 25, 5, { volley:1, supportCadence:1.18, barrage:true }],
+    ESFJ: ['伴航护卫', '清除最近的至多六枚敌弹并生成护盾，5 秒内提高宠物与机甲火力。伙伴越多，护盾越厚。', 25, 5, { clear:108, escortShield:true, companion:1.45, supportCadence:1.19 }],
+    ISTP: ['超导枪机', '瞄准并短暂蓄力，于施放位置打出一发长程贯穿弹。5 秒内领队火力和暴击率提高，索敌变窄。', 24, 5, { leaderPower:1.52, aim:.15, critChance:20, needle:true }],
+    ISFP: ['极光缓流', '发出两道极光，各拦截一枚近处敌弹。有宠物协助时各多拦两枚。7 秒内普通敌人和敌弹放慢。', 25, 7, { slow:.55, enemySlow:.63, aurora:true }],
+    ESTP: ['极速偏转', '4 秒内有两次闪避机会。快速横移后短时间内撞上敌弹会闪开并反射一发追踪弹。', 24, 4, { move:1.28, dodgeCharges:2 }],
+    ESFP: ['闪耀节拍', '四拍震波依次向外扩张，末拍范围最大。每拍都会击中覆盖范围内的敌人。', 26, 4, { rhythm:true, cadence:1.12 }]
   }).map(([role, [name, description, cooldown, duration, effects]]) =>
     [role, Object.freeze({ name, description, cooldown, duration, effects: Object.freeze(effects) })])));
 
@@ -890,15 +1065,15 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     const rank=style==='bare'?0:Math.max(1,state.weaponRank||state.weapon||1);
     const improved=Math.max(0,rank-1), advanced=development(rank);
     const modelRange=style==='pulse'?22+weaponRange(rank):({scatter:-27,twin:-8,blade:9,arc:5,cannon:46,sword:36,curse:40}[style]??0);
-    const weaponDamage=rank===0?4.8:({pulse:9.2,scatter:7.7,twin:7.6,blade:8.9,arc:7.6,cannon:15.6,
-      corona:12.7,sword:12.1,nova:11,curse:20.2}[style]??7.6)
+    const weaponDamage=rank===0?4.8:({pulse:8.6,scatter:8.6,twin:7.3,blade:9.7,arc:8.1,cannon:18.3,
+      corona:13.1,sword:12.1,nova:13.4,curse:20.8}[style]??7.6)
       +2.45*Math.min(improved,2)+1.65*Math.max(0,improved-2)+.72*Math.max(0,rank-4)**1.45;
     const firepower=state.firepower||0;
     const progression=campaignPower(state.totalMeters);
     const baseDamage=(weaponDamage+firepower)*progression;
     const power=baseDamage*(effects.power||1)*(effects.leaderPower||1);
     const density=state.density+(style==='scatter'?2:style==='twin'?1:0);
-    const strength=(style==='twin'?(rank>=6?.95:rank>=2?.88:.78):style==='corona'?1.14:1)*(density>=4?.93:1);
+    const strength=(style==='twin'?(rank>=6?.95:rank>=2?.88:.78):({corona:1.25,cannon:1.61,nova:1.42,curse:1.16}[style]||1))*(density>=4?.93:1);
     const legionBonus=effects.legion||0, troops=state.soldiers+legionBonus;
     const legionTier=legionTierFor(passive,troops);
     const formation=legionTier===3?'legion':troops>=8?'salvo':troops>=4||effects.volley?'cross':troops?'single':'none';
@@ -908,11 +1083,11 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     const swarm=state.mechStyle==='swarm';
     const petTier=companionTier(state.petLevel,state.petRarity), mechTier=companionTier(state.mechLevel,state.mechRarity);
     const petGrade=companionGrade[petTier], mechGrade=companionGrade[mechTier];
-    const petPower=(state.petDisabled?0:state.pets)*(guard?2.2:3.0)*[1,1.04,1.09,1.18][petGrade];
+    const petPower=(state.petDisabled?0:state.pets)*(guard?2.9:3.3)*[1,1.04,1.09,1.18][petGrade];
     const companionPower=(effects.power||1)*(effects.companion||1)*(passive.pet||1);
     return {effects,passive,baseDamage,weaponDamage,firepower,progression,power,density,rank,armorRank:state.armor,
       range:state.range+modelRange+(effects.reach||0)+(passive.reach||0),modelRange,
-      cadence:state.cadence*(effects.cadence||1)*(passive.cadence||1)*weaponCadence(style),bonusShots:effects.spread?2:0,
+      cadence:weaponCadence(style,state.cadence*(effects.cadence||1)*(passive.cadence||1)),bonusShots:effects.spread?2:0,
       primaryDamage:power*strength,secondaryDamage:power*strength*((style==='twin'&&rank>=6?.68:.56)+(passive.secondary||0)),
       critChance:Math.min(85,(state.critChance??BASE_CRIT)+(effects.critChance||0)+(passive.critChance||0)),
       critDamage:(state.critDamage??BASE_CRIT_DAMAGE)+(effects.critDamage||0)+(passive.critDamage||0),
@@ -930,11 +1105,14 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       formation,channels,legionBonus,legionTier,supportCadence:supportCadenceFor(effects,legionTier),
       soldierDamage:channels?(effects.power||1)*(effects.troopBoost||1)*(passive.soldiers||1)
         *(troopStrength*(effects.volley?1.85:.76)+(effects.volley?5:0))*progression/channels:0,
-      petDamage:petPower*companionPower*progression,spiritDamage:effects.spirit?7*companionPower*progression:0,
-      mechDamage:state.mechDisabled?0:(effects.power||1)*state.mechs*(swarm?2.72:4.8)*[1,1.05,1.12,1.25][mechGrade]
+      petDamage:petPower*companionPower*progression,
+      spiritDamage:effects.spirit?(5+.24*(weaponDamage+firepower)+Math.min(19,Math.sqrt(state.petDisabled?0:state.pets)*2))*companionPower*progression:0,
+      mechDamage:state.mechDisabled?0:(effects.power||1)*state.mechs*(swarm?4.1:13.8)*[1,1.05,1.12,1.25][mechGrade]
         *(effects.mech||1)*(effects.companion||1)*(passive.mech||1)*progression,
       guard:guard?petGuard(state.petLevel)+[0,.015,.03,.06][petGrade]:0,swarm:Boolean(swarm),
       petTier,mechTier,petGrade,mechGrade,
+      petPeriod:(guard?[1.14,1.06,1,.96]:[.53,.48,.45,.44])[petGrade],
+      mechPeriod:(swarm?[1.03,.98,.92,.87]:[1.68,1.54,1.46,1.39])[mechGrade],
       petHoming:state.petStyle==='scout'?[0,.82,1.55,2.5][petGrade]:0,
       petChain:state.pets&&!state.petDisabled&&state.petStyle==='scout'?Math.max(0,petGrade-1,development(state.petLevel))+(petTier==='gold'?1:0):0,
       mechPierce:state.mechStyle==='rail'?Math.max(mechGrade>=2?1:0,development(state.mechLevel))+(mechTier==='gold'?2:0):0,
@@ -944,15 +1122,15 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   }
   function zoneProfile(zone) {
     const n = Math.max(0,Math.floor(Number(zone)||1)-1);
-    const resilience = campaignPower(n*10000)**.68;
-    const pressure = 1+.028*n**1.45;
+    const resilience=campaignPower(n*10000);
+    const pressure=1+.016*n**1.31;
     return {
-      regularHp:(1+.59*n+.115*n**1.5)*resilience,
-      depthHp:.24*(1+.11*n),
-      bossHp:(1+.65*n+.25*n**1.65)*resilience,
-      regularDamage:(1+.15*n+.018*n**1.35)*pressure,
-      bossDamage:(1+.10*n+.016*n**1.35)*pressure,
-      pulsePower:(1+.59*n+.115*n**1.5)*resilience,
+      regularHp:(1+.48*n+.102*n**1.47)*resilience**.68,
+      depthHp:.24+.025*Math.min(30,n),
+      bossHp:(1+.72*n+.28*n**1.62)*resilience**.81,
+      regularDamage:(1+.126*n+.012*n**1.31)*pressure,
+      bossDamage:(1+.116*n+.014*n**1.34)*pressure,
+      pulsePower:(1+.48*n+.102*n**1.47)*resilience**.68,
       operation:operations[n<2?n:2+(n-2)%3]
     };
   }
@@ -976,22 +1154,60 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     heavy: { offsets: [-.14, 0, .14], speed: 199, radius: .108, windup: .84 },
     rake: { offsets: [-.19, 0, .19], speed: 170, radius: .078, windup: .88 }
   };
+  const bossKits = {
+    vanguard:{sequence:[['charge','rake'],['rake','charge'],['charge','rail','rake']],pair:'rake',pace:.92,hp:.89,chase:101,weak:1.82},
+    arsenal:{sequence:[['bomb','heavy'],['flank','bomb'],['grid','bomb','heavy']],pair:'bomb',pace:1.07,hp:.99,chase:126,weak:2.1},
+    lattice:{sequence:[['rail','split'],['grid','rail'],['rail','grid','flank']],pair:'grid',pace:1,hp:.96,chase:114,weak:1.93},
+    hive:{sequence:[['flank','rake'],['flank','sweep'],['flank','grid','rake']],pair:'rake',pace:.87,hp:.90,chase:109,weak:1.7},
+    citadel:{sequence:[['heavy','sweep'],['grid','heavy'],['heavy','rail','bomb']],pair:'heavy',pace:1.12,hp:1.18,chase:121,weak:2.29},
+    command:{sequence:[['rail','flank'],['bomb','grid','sweep'],['grid','heavy','rail']],pair:'bomb',pace:.91,hp:1.12,chase:118,weak:1.89}
+  };
+  const hazardAttacks = {
+    rail:{windup:1.16, ratio:1.22, text:'主炮蓄能 · 横移离开光带'},
+    bomb:{windup:1.08, ratio:1.16, text:'重弹下落 · 离开落点'},
+    flank:{windup:.96, ratio:.91, text:'两侧夹击 · 走中间'},
+    grid:{windup:1.26, ratio:1.19, text:'阵列封锁 · 通行带留白'}
+  };
 
-  function create({ role = 'INTJ', name = '星野', emit = () => {}, seed } = {}) {
+  const checkpointStats=['x','targetX','kills','time','hp','maxHp','armor','firepower','range','cadence','density',
+    'critChance','critDamage','soldiers','pets','mechs','weaponRank','temporaryShield','temporaryShieldTime'];
+  const checkpointFlags=['petDisabled','mechDisabled','double','protection'];
+  const checkpointDuration=['cd','active'];
+  function inspectCheckpoint(data){
+    const {version,zone,role,name,stats,flags,rng,cleared,serial,loadout,baseline}=data||{};
+    if(version!==1||!Number.isSafeInteger(zone)||zone<2||zone>1e6||!Object.hasOwn(skills,role)||
+      typeof name!=='string'||!name.trim()||name.length>64||!stats||!flags||!loadout||
+      !checkpointStats.every(key=>Number.isFinite(stats[key])&&(key==='x'||key==='targetX'?Math.abs(stats[key])<=1:stats[key]>=0))||
+      stats.hp<=0||stats.hp>stats.maxHp||stats.range<=0||stats.cadence<=0||stats.density<1||
+      !Number.isSafeInteger(serial)||serial<0||!Number.isSafeInteger(cleared)||cleared!==zone-1||
+      !Array.isArray(rng)||rng.length!==5||rng.some(seed=>!Number.isInteger(seed)||(seed|0)!==seed)||
+      !Array.isArray(baseline)||baseline.length!==2||baseline.some(n=>n!==null&&(!Number.isInteger(n)||n<0||n>1000))||
+      !Object.hasOwn(weapons,loadout.weaponStyle)||!loadout.weaponRanks||typeof loadout.weaponRanks!=='object')return null;
+    if(loadout.weaponStyle==='bare'?stats.weaponRank!==0:stats.weaponRank<1)return null;
+    for(const [key,style] of [['pets',loadout.petStyle],['mechs',loadout.mechStyle]]){
+      if(stats[key]&&(!style||!Object.hasOwn(companion[key],style)||!Array.isArray(companion[key][style])))return null;
+    }
+    return Object.freeze({zone,role,name});
+  }
+
+  function create({ role = 'INTJ', name = '星野', emit = () => {}, seed, checkpoint:data } = {}) {
+    const saved=inspectCheckpoint(data);
+    if(saved){role=saved.role;name=saved.name;seed=data.rng[0];}
     role = Object.hasOwn(skills, role) ? role : 'INTJ';
     const playerName = String(name).trim() || '星野';
     const skillSpec = skills[role];
     const passive = passives[role];
     const theme = themes[role];
-    let count = 0, seedForRun, randomSeed, critSeed, accumulator, spawnDistance, gateDistance, shotTime, supportTime, looseIndex;
-    let petSignatureAt=0, mechSignatureAt=0;
+    let count = 0, seedForRun, randomSeed, critSeed, companionSeed, accumulator, spawnDistance, gateDistance, shotTime, supportTime, looseIndex;
+    let petSignatureAt=0, mechSignatureAt=0, petShotAt=0, mechShotAt=0, swarmPattern=null, swarmBag=[];
     let nextBoss, gateCount, cleared, wave, nextInvuln, nextEnemyTell;
     let sourceTotals, sourceDetails, armorSavedTotal, shieldAbsorbedTotal, enemyShieldTotal;
     let openingWaveTotals, reinforcementAt, lastEnemySpawnAt;
     const state = {};
     function nextId(prefix) { count += 1; return prefix + count; }
     function signal(type, details = {}) { emit({ type, ...details }); }
-    const supplies = window.StarSupplies?.create({ state, seed, signal, grantShield });
+    const supplySeed=saved?data.rng[4]:Number.isFinite(seed)?seed|0:(Math.random()*0x100000000)|0;
+    const supplies = window.StarSupplies?.create({ state, seed:supplySeed, signal, grantShield });
     function damageReport() {
       const sources = Object.freeze(Object.fromEntries(damageSources.map(key=>[key,roundStat(sourceTotals[key])])));
       return Object.freeze({total:roundStat(damageSources.reduce((total,key)=>total+sources[key],0)),sources,
@@ -1069,14 +1285,17 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     function sector(reset) {
       state.phase = 'run';
       state.operation = zoneProfile(state.zone).operation;
+      state.mission=window.StarCampaign?.entry(state.zone)||null;
       state.meters = 0;
       state.totalMeters = (state.zone - 1) * 10000;
       const baseFirst=openingWaveTotals[0]??63,baseSecond=openingWaveTotals[1]??151;
-      const multiplier=1.5**(state.zone-1);
+      const depth=state.zone-1;
+      const first=Math.round(baseFirst+Math.min(40,3.8*depth+3*Math.sqrt(depth)));
+      const second=Math.round(baseSecond+Math.min(85,7*depth+5*Math.sqrt(depth)));
       state.zoneEnemySpawns=0;
-      state.zoneEnemyTarget=state.zone===1?null:Math.round((baseFirst+baseSecond)*multiplier);
+      state.zoneEnemyTarget=state.zone===1?null:first+second;
       state.waveEnemySpawns=0;
-      state.waveEnemyTarget=state.zone===1?null:Math.round(baseFirst*multiplier);
+      state.waveEnemyTarget=state.zone===1?null:first;
       state.enemyQueue=0;
       reinforcementAt=0;
       lastEnemySpawnAt=-Infinity;
@@ -1090,6 +1309,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       state.result = null;
       state.strikes = [];
       state.nextSalvo = null;
+      state.talentBeats=[];
+      Object.assign(state.skill,{charges:0,stored:0,dodgeUntil:-Infinity});
       state.weaponStrikes = [];
       nextBoss = 'hunter';
       gateCount = 0;
@@ -1098,7 +1319,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       spawnDistance = reset ? 142 : 186;
       shotTime = 0;
       supportTime = 0;
-      petSignatureAt = mechSignatureAt = state.time;
+      petSignatureAt=mechSignatureAt=petShotAt=mechShotAt=state.time;
       looseIndex = 0;
       nextInvuln = state.time + .25;
       nextEnemyTell = state.time;
@@ -1107,6 +1328,9 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       seedForRun = Number.isFinite(seed) ? seed | 0 : Math.floor(Math.random() * 0x100000000) | 0;
       randomSeed = seedForRun;
       critSeed = seedForRun ^ 0x64c74d91;
+      companionSeed=seedForRun ^ 0x2bdb95fd;
+      swarmPattern=null;
+      swarmBag=['focus','rain'];
       accumulator = 0;
       cleared = 0;
       sourceTotals=Object.fromEntries(damageSources.map(key=>[key,0]));
@@ -1122,11 +1346,61 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         temporaryShield:0,temporaryShieldTime:0,weaponSkill:{...weapons.bare.skill,cd:0,active:0},
         petDisabled: false, mechDisabled: false, double: false, protection: false,
         skill: { name: skillSpec.name, description: skillSpec.description, cd: 0, cooldown: skillSpec.cooldown,
-          active: 0, duration: skillSpec.duration, shield: 0, summoned: false }
+          active: 0, duration: skillSpec.duration, shield: 0, summoned: false, charges:0, stored:0, dodgeUntil:-Infinity }
       });
       sector(true);
     }
+    const boundaryHealing=()=>Math.max(0,Math.min(state.maxHp-state.hp,Math.max(10,Math.round(state.maxHp*.18))));
+    const numericRecord=(record,keys)=>Object.fromEntries(keys.map(key=>[key,record[key]]));
+    function checkpoint(){
+      if(state.phase!=='result'||!state.result?.win||cleared!==state.zone)return null;
+      return {
+        version:1,zone:state.zone+1,role:state.role,name:state.name,serial:count,cleared,
+        rng:[seedForRun,randomSeed,critSeed,companionSeed,supplySeed],baseline:[...openingWaveTotals],swarmPattern,
+        stats:{...numericRecord(state,checkpointStats),hp:Math.min(state.maxHp,state.hp+boundaryHealing())},
+        flags:numericRecord(state,checkpointFlags),
+        loadout:{ ...numericRecord(state,['weaponStyle','petStyle','petRarity','mechStyle','mechRarity']),weaponRanks:{...state.weaponRanks} },
+        talent:{...numericRecord(state.skill,[...checkpointDuration,'shield','summoned']),lockLane:state.skill.lockLane??null},
+        weapon:numericRecord(state.weaponSkill,checkpointDuration),
+        totals:{ sources:{...sourceTotals},details:Object.fromEntries(damageSources.map(key=>[key,{...sourceDetails[key]}])),
+          armorSavedTotal,shieldAbsorbedTotal,enemyShieldTotal }
+      };
+    }
+    function restoreCheckpoint(data){
+      [seedForRun,randomSeed,critSeed,companionSeed]=data.rng;
+      count=data.serial;cleared=data.cleared;openingWaveTotals=data.baseline.slice();
+      swarmPattern=['spread','focus','rain'].includes(data.swarmPattern)?data.swarmPattern:null;
+      Object.assign(state,numericRecord(data.stats,checkpointStats),{zone:saved.zone});
+      for(const key of checkpointFlags)state[key]=data.flags[key]===true;
+      const v=data.loadout;
+      state.weaponRanks=Object.fromEntries(Object.entries(v.weaponRanks).filter(([key,rank])=>
+        Object.hasOwn(weapons,key)&&key!=='bare'&&Number.isFinite(rank)&&rank>=0));
+      equipWeapon(v.weaponStyle,data.stats.weaponRank);
+      state.petLevel=state.pets;state.mechLevel=state.mechs;state.armorRank=state.armor;
+      state.petStyle=state.pets?v.petStyle:null;state.mechStyle=state.mechs?v.mechStyle:null;
+      state.petRarity=state.pets&&v.petRarity==='gold'?'gold':null;
+      state.mechRarity=state.mechs&&v.mechRarity==='gold'?'gold':null;
+      const nonneg=n=>Number.isFinite(n)?Math.max(0,n):0;
+      for(const key of checkpointDuration){
+        state.skill[key]=nonneg(data.talent?.[key]);
+        state.weaponSkill[key]=nonneg(data.weapon?.[key]);
+      }
+      state.skill.shield=nonneg(data.talent?.shield);state.skill.summoned=data.talent?.summoned===true;
+      if(Number.isFinite(data.talent?.lockLane))state.skill.lockLane=clamp(data.talent.lockLane,-1,1);
+      const totals=data.totals;
+      for(const key of damageSources){
+        sourceTotals[key]=nonneg(totals?.sources?.[key]);
+        const detail=totals?.details?.[key];
+        if(detail&&typeof detail==='object')for(const [name,amount] of Object.entries(detail).slice(0,128)){
+          if(Number.isFinite(amount)&&amount>0)sourceDetails[key][name]=amount;
+        }
+      }
+      armorSavedTotal=nonneg(totals?.armorSavedTotal);shieldAbsorbedTotal=nonneg(totals?.shieldAbsorbedTotal);
+      enemyShieldTotal=nonneg(totals?.enemyShieldTotal);
+      sector(false);
+    }
     reset();
+    if(saved)restoreCheckpoint(data);
 
     function gainAmount(key, rarity = 'green') {
       const depth = Math.floor(Math.sqrt(state.zone - 1));
@@ -1522,15 +1796,15 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     }
 
     function launch({ owner, x, z, vx = 0, speed, damage, kind, radius = .1, pierce = 0, style, barrel, range = 330,
-        secondary = false, rank, chainTargets, chainRange, chainWidth, splash, homing, targetId, execute, supportTier, signature,
+        secondary = false, rank, chainTargets, chainRange, chainWidth, splash, mine, homing, targetId, execute, supportTier, signature,
         shred = false, critical = false }) {
       const projectile = { id: nextId('p'), owner, kind, style, barrel, x, z, vx, speed, damage, radius, pierce, range, secondary,
-        rank,chainTargets,chainRange,chainWidth,splash,homing,targetId,execute,supportTier,signature,
+        rank,chainTargets,chainRange,chainWidth,splash,mine,homing,targetId,execute,supportTier,signature,
         shred:shred||pierce>0||chainTargets>0,critical,hits: new Set() };
       state.projectiles.push(projectile);
       return projectile;
     }
-    function attackPlayer(leader, support) {
+    function attackPlayer(leader,support,petFire=false,mechFire=false,chargedRail=null) {
       const profile=combatProfile(state), {effects,power}=profile;
       const x = state.x;
       const radius = effects.wide ? .18 : .11;
@@ -1573,7 +1847,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
             : Math.abs(offset) > .5 ? offset * .135 : offset * .095;
           const secondary = Math.abs(offset) > .5;
           shoot(clamp(x + offset * .017, -1, 1), activeGate?.x, secondary ? profile.secondaryDamage : profile.primaryDamage,
-            'leader', muzzleSpeed, width, pierce, { style, barrel:style === 'twin' ? i % 2 : undefined, range, spread, secondary, upgrade });
+            'leader', muzzleSpeed, width, pierce, { style, barrel:style === 'twin' ? i % 2 : undefined, range, spread, secondary,
+              upgrade:style==='cannon'?{...upgrade,mine:i===Math.floor((total-1)/2)}:upgrade });
         }
         if (effects.spread) {
           for (const side of [-1, 1]) {
@@ -1585,8 +1860,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         }
         signal('shot', { x, z:3, style, density:total, rank });
       }
-      if (!support) return;
-      if (profile.channels) {
+      if (support && profile.channels) {
         const formation = profile.formation;
         const channels = {single:[0],cross:[-.23,.23],salvo:[-.29,0,.29],legion:[-.49,-.245,0,.245,.49]}[formation];
         const damage = profile.soldierDamage;
@@ -1598,7 +1872,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         }
         signal('supportShot',{x,z:3,role:'soldier',formation,style:formation,count:channels.length,legionBonus:profile.legionBonus});
       }
-      if (state.pets && !state.petDisabled) {
+      if (petFire && state.pets && !state.petDisabled) {
+        petShotAt=state.time+profile.petPeriod/Math.min(1.45,profile.supportCadence);
         const petStyle=state.petStyle;
         const guard = petStyle === 'guard';
         const rank=petStyle?state.petLevel:0;
@@ -1613,29 +1888,65 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         signal('supportShot',{x,z:3,role:'pet',style:petStyle || 'scout',count:offsets.length,rank,chainTargets:petChain,rarity:petTier,
           signature:skill,name:companionKit[petStyle||'scout'][petGrade]});
       }
-      if (effects.spirit) {
-        shoot(clamp(x-.23,-1,1),undefined,profile.spiritDamage,'spirit',200,.17,0,{style:'scout'});
+      if (support&&effects.spirit) {
+        const spiritX=clamp(x-.23,-1,1);
+        const target=near(spiritX,.94,245,200,e=>Math.abs(e.x-x)>.26);
+        shoot(spiritX,undefined,profile.spiritDamage,'spirit',200,.17,0,{style:'scout',target,range:245,upgrade:{homing:1.7}});
         if(!state.pets||state.petDisabled)signal('supportShot',{x,z:3,role:'pet',style:'scout',count:1,rank:0});
       }
-      if (state.mechs && !state.mechDisabled) {
+      if ((mechFire||chargedRail) && state.mechs && !state.mechDisabled) {
         const swarm = state.mechStyle === 'swarm';
         const {mechTier,mechGrade}=profile;
-        const skill=mechTier==='gold'&&state.time>=mechSignatureAt&&attackables.some(e=>!e.removed&&e.z<244);
-        if(skill)mechSignatureAt=state.time+(swarm?6.9:6.4);
+        const nearby=attackables.filter(e=>!e.removed&&e.hp>0&&e.z>10&&e.z<244).sort((a,b)=>a.z-b.z);
+        if(chargedRail&&(swarm||mechTier!==chargedRail.tier))return;
+        if(!chargedRail&&!nearby.length&&!activeGate){mechShotAt=state.time+.24;return;}
+        const skill=chargedRail?.signature||Boolean(!chargedRail&&mechTier==='gold'&&state.time>=mechSignatureAt&&nearby.length);
+        if(!chargedRail)mechShotAt=state.time+profile.mechPeriod/Math.min(1.33,profile.supportCadence);
+        if(skill&&!chargedRail)mechSignatureAt=state.time+(swarm?6.9:6.4);
+        if(!swarm&&!chargedRail){
+          const delay=skill?.84:[.54,.48,.44,.40][mechGrade];
+          const mark={id:nextId('railCharge'),style:'rail',delivery:'charge',role:'mech',tier:mechTier,signature:skill,
+            name:companionKit.rail[mechGrade],x:clamp(x+.19,-1,1),z:3,delay,at:state.time+delay};
+          state.weaponStrikes.push(mark);
+          signal('weaponStrike',{...mark,stage:'warning'});
+          return;
+        }
+        let pattern=null,patternLabel=null;
+        if(swarm&&skill){
+          if(!swarmBag.length)swarmBag=['spread','focus','rain'];
+          const pool=swarmBag.filter(key=>key!==swarmPattern);
+          pattern=swarmPattern===null?'spread':pool[Math.floor(rollWord(companionSeed=(companionSeed+0x6D2B79F5)|0)*pool.length)];
+          swarmBag=swarmBag.filter(key=>key!==pattern);
+          swarmPattern=pattern;
+          patternLabel={spread:'分路',focus:'集蜂',rain:'落蜂'}[pattern];
+          if(pattern==='rain'){
+            for(let i=0;i<5;i++){
+              const target=nearby[i%nearby.length];
+              const scatter=[0,-.15,.15,-.11,.11][i];
+              stageDrop({style:'swarm',role:'mech',tier:mechTier,signature:true,timing:.40+i*.105,
+                target,x:clamp(target.x+scatter,-1,1),z:target.z+i%2*5,radius:.26,depth:24,
+                damage:profile.mechDamage*.96,name:companionKit.swarm[mechGrade]});
+            }
+            signal('supportShot',{x,z:3,role:'mech',style:'swarm',count:5,rank:state.mechLevel,
+              rarity:mechTier,signature:true,pattern,patternLabel,name:companionKit.swarm[mechGrade]});
+            return;
+          }
+        }
         const speed = swarm ? 210 : 183+mechGrade*16;
         const damage = profile.mechDamage;
-        const offsets = swarm ? skill?[-.38,-.19,0,.19,.38]:profile.mechChannels===3?[-.18,0,.18]:[-.13,.13] : [0];
+        const offsets = swarm ? skill?(pattern==='focus'?[-.23,-.11,0,.11,.23]:[-.38,-.19,0,.19,.38]):profile.mechChannels===3?[-.18,0,.18]:[-.13,.13] : [0];
         for (const offset of offsets) {
           const startX = clamp(x + .19 + .5*offset, -1, 1);
-          const target = swarm && offset && !state.boss && near(x + offset * 2.35, .48, 250, speed,
+          const target=pattern==='focus'?nearby[0]:swarm && offset && !state.boss && near(x + offset * 2.35, .48, 250, speed,
             enemy => offset < 0 ? enemy.x < x : enemy.x >= x);
-          shoot(startX, undefined, damage*(swarm?(!offset?.64:Math.abs(offset)>.3?.64:1):skill?1.7:1),
+          shoot(startX, swarm?undefined:activeGate?.x, damage*(swarm?(pattern==='focus'?.94:!offset?.64:Math.abs(offset)>.3?.64:1):skill?1.85:1),
             'mech', speed, swarm?.13:skill?.34:.19+mechGrade*.016,profile.mechPierce+(skill&&!swarm?2:0),
             { style:state.mechStyle,target,barrel:Number(offset>=0),spread:target?0:offset,upgrade:{rank:state.mechLevel,
               homing:swarm?[0,0,1.25,skill?2.75:1.92][mechGrade]:0,supportTier:mechTier,signature:skill} });
         }
         signal('supportShot',{x,z:3,role:'mech',style:state.mechStyle || 'rail',count:offsets.length,rank:state.mechLevel,
-          pierce:profile.mechPierce+(skill&&!swarm?2:0),rarity:mechTier,signature:skill,name:companionKit[state.mechStyle||'rail'][mechGrade]});
+          pierce:profile.mechPierce+(skill&&!swarm?2:0),rarity:mechTier,signature:skill,pattern,patternLabel,
+          name:companionKit[state.mechStyle||'rail'][mechGrade]});
       }
     }
     function kill(enemy) {
@@ -1703,12 +2014,25 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     }
     function hurt(damage, source, x = state.x) {
       if (state.time < nextInvuln || state.hp <= 0) return;
-      nextInvuln = state.time + .44;
       const effects = fx();
+      if(source==='bullet'&&effects.dodgeCharges&&state.skill.charges>0&&state.time<=state.skill.dodgeUntil){
+        state.skill.charges--;
+        state.skill.dodgeUntil=-Infinity;
+        nextInvuln=state.time+.18;
+        const target=talentTargets().sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)||a.z-b.z)[0];
+        talentCue('dodge',state.x,0,{toX:target?.x??x,toZ:target?.z??95,count:state.skill.charges,text:'闪避'});
+        if(passive.dodgeReturn)talentShot(target,combatProfile(state).baseDamage*1.4,{style:'talentDodge'});
+        return;
+      }
+      nextInvuln = state.time + .44;
       const profile=combatProfile(state);
       const gearGuard = 1-profile.guard;
       const talentGuard=(effects.guard || 1)*(source === 'bullet' ? effects.bulletGuard || 1 : 1);
       const mitigated = damage * (1-profile.armorReduction) * talentGuard;
+      if(effects.storeGuard){
+        state.skill.stored=Math.min(Math.round(state.maxHp*.50),state.skill.stored+Math.round(damage*(1-profile.armorReduction)*(1-talentGuard)));
+        if(state.skill.stored)talentCue('store',state.x,0,{amount:state.skill.stored});
+      }
       let total = Math.max(1,Math.round(mitigated * gearGuard));
       const armorSaved=Math.max(0,Math.round(damage*talentGuard*gearGuard)-total);
       armorSavedTotal+=armorSaved;
@@ -1745,6 +2069,10 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       signal('hurt', { x, z: 0, damage:actualDamage, absorbed, armorSaved,shieldAbsorbed:absorbed,
         talentAbsorbed,temporaryAbsorbed,armorReduction:profile.armorReduction,
         hp: state.hp, maxHp:state.maxHp, text: actualDamage ? '生命 −' + actualDamage : '护盾吸收' });
+      if(talentAbsorbed&&state.skill.shield<=EPS&&effects.shieldHeal&&state.hp>0){
+        talentCue('shieldBreak',state.x,0,{text:'星灯绽放'});
+        healTalent(effects.shieldHeal);
+      }
     }
 
     function spawnWave(maximum) {
@@ -1929,16 +2257,27 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       state.mechDisabled = false;
       const small = nextBoss === 'hunter';
       const scaling = zoneProfile(state.zone);
-      const maxHp = Math.round((small ? 445 : 1450)*scaling.bossHp);
+      const identity=small?state.mission?.mini:state.mission?.boss;
+      const kit=bossKits[identity?.family];
+      const endChapter=Boolean(!small&&state.mission&&state.zone<=30&&state.zone%5===0);
+      const later=Math.min(3.5,Math.max(0,state.zone-6)*.128);
+      const maxHp = Math.round((small ? 445 : 1450)*scaling.bossHp*(kit?.hp||1)*
+        (1+later*(small?.47:1))*(endChapter?1.27:1));
       const operation = state.operation.id;
       const coreMax = Math.max(16,Math.round(maxHp*(small ? .065 : .056)*(operation==='bulwark'?1.24:1)));
-      state.boss = { id: nextId('b'), kind: nextBoss, name: small ? '裂隙巡猎者' : '星环母舰', x: 0, z: 265,
-        entry: { age: 0, duration: .85 }, chaseAge: 0, chaseZ: small ? 109 : 115,
-        hp: maxHp, maxHp, damage:Math.round((small?27:33)*scaling.bossDamage), warning: null, attackIn: small ? .37 : .42, attack: 0,
+      const baseDamage=(small?27:33)*scaling.bossDamage;
+      const shieldGate=Boolean(kit&&(!small||state.zone>=4));
+      state.boss = { id: nextId('b'), kind: nextBoss, name: identity?.name||(small?'裂隙巡猎者':'星环母舰'),
+        family:identity?.family,frame:identity?.frame,color:identity?.color,epithet:identity?.epithet,intro:identity?.intro,
+        maneuver:identity?.maneuver,orders:identity?.orders,
+        endChapter,shieldGate,x: 0,z: 265,
+        entry: { age: 0,duration: .85 }, chaseAge: 0, chaseZ:kit?.chase||(small?109:115),
+        hp: maxHp, maxHp, damage:Math.round(Math.min(Math.max(baseDamage,state.maxHp*(small?.14:endChapter?.28:.23)),state.maxHp*.54)),
+        warning: null, attackIn: small ? .37 : .42, attack: 0,
         stageIndex:1, stageAttacks:0, weakPoint:null, weakSerial:0, coreMax, coreHealth:[coreMax,coreMax],
         recovery:0, pending:null, phaseLock:0, operation,
-        shellFloor:operation==='overclock'?.67:operation==='crossfire'?.61:operation==='bulwark'?.54:0 };
-      signal('boss', { boss: state.boss, stage: 'start', x: 0, z: state.boss.z, text: state.boss.name + '接近' });
+        shellFloor:shieldGate?.68:!kit?(operation==='overclock'?.67:operation==='crossfire'?.61:operation==='bulwark'?.54:0):0 };
+      signal('boss', { boss: state.boss, stage: 'start', x: 0, z: state.boss.z, text: '首领来袭 · '+state.boss.name });
     }
     function bossBeat(boss,stage,options={}) {
       signal('boss',{boss,stage,x:boss.x,z:boss.z,stageIndex:boss.stageIndex,weakPoint:boss.weakPoint || undefined,...options});
@@ -1956,8 +2295,9 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         return;
       }
       const stage = boss.stageIndex;
-      const duration = small ? 2.07-(stage-1)*.14 : 2.22-(stage-1)*.15;
-      const point = { id:boss.id+'w'+ ++boss.weakSerial,index,label:small?'裂隙核心':'供能核心',
+      const kit=bossKits[boss.family];
+      const duration = (kit?.weak||(small?2.07:2.22))-(stage-1)*.12;
+      const point = { id:boss.id+'w'+ ++boss.weakSerial,index,label:kit?'供能核心':small?'裂隙核心':'供能核心',
         offset:(index ? -1 : 1)*(small ? .25 : .30),hp:boss.coreHealth[index],maxHp:boss.coreMax,
         duration,remaining:duration,state:'open' };
       placeWeakPoint(boss,point);
@@ -2002,9 +2342,29 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       const attacks = boss.stageAttacks || 0;
       const followUp = Boolean(boss.pending);
       const earlySplit = boss.operation==='crossfire'&&attacks%3===0;
-      const pattern = boss.pending || (small ? (stage===2 && attacks%2===0 || stage===3 && attacks%3===2?'rake':'charge')
-        : earlySplit?'split':stage===1?'sweep':stage===2?(attacks%2===0?'split':'sweep'):(attacks%4===2?'heavy':'split'));
+      const kit=bossKits[boss.family], sequence=kit?.sequence[stage-1];
+      const chapterMove=boss.orders?.[stage===1?0:stage===2?1:3];
+      const pattern = boss.pending || (attacks===0&&chapterMove) || (sequence?sequence[attacks%sequence.length]
+        :small?(stage===2&&attacks%2===0||stage===3&&attacks%3===2?'rake':'charge')
+          :earlySplit?'split':stage===1?'sweep':stage===2?(attacks%2===0?'split':'sweep'):(attacks%4===2?'heavy':'split'));
       boss.pending = null;
+      const hazard=hazardAttacks[pattern];
+      if(hazard){
+        const lane=(left,right)=>({x:(left+right)/2,width:right-left});
+        const center=clamp(state.x,-.7,.7), duration=Math.max(.74,hazard.windup*(followUp?.91:1)-(stage-1)*.066);
+        let lanes;
+        if(pattern==='flank')lanes=[lane(-1,-.27),lane(.27,1)];
+        else if(pattern==='grid'){
+          // Rotate the location of a full safe corridor. No overlapping damage strips.
+          const gap=[-.59,0,.59][(boss.attack+state.zone+stage)%3], room=.245;
+          lanes=[lane(-1,gap-room),lane(gap+room,1)];
+        }else{
+          const width=pattern==='rail'?.63+(stage-1)*.055:.48+(stage-1)*.07;
+          const x=clamp(center,-1+width/2,1-width/2);
+          lanes=[{x,width}];
+        }
+        return {x:lanes[0].x,width:lanes[0].width,lanes,kind:'blast',pattern,duration,remaining:duration,followUp,stageIndex:stage,depth:pattern==='bomb'?29:68};
+      }
       const config = carrierAttacks[pattern];
       const width = pattern === 'charge' ? .44+(stage-1)*.022 : 2*(config.offsets.at(-1)+config.radius+PLAYER_RADIUS);
       const duration = pattern === 'charge' ? (followUp ? .76 : .92-(stage-1)*.05) : config.windup;
@@ -2019,6 +2379,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       boss.previousZ = boss.z;
       boss.previousX = boss.x;
       const small = boss.kind === 'hunter';
+      const kit=bossKits[boss.family];
       const follow = (rate=1) => {
         const target = state.x * (small ? .82 : .66);
         const lag = 1 - Math.exp(-dt * rate * (small ? 4.8 : 3.6));
@@ -2048,7 +2409,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         boss.stageIndex++;
         boss.stageAttacks = 0;
         boss.phaseLock = .90;
-        bossBeat(boss,'phase',{text:boss.stageIndex===3?'首领进入最终阶段':small?'巡猎者开始连攻':'母舰展开副炮'});
+        bossBeat(boss,'phase',{text:boss.stageIndex===3?'最终攻势 · '+(boss.epithet||'首领'):'战术切换 · '+(boss.epithet||'首领')});
       }
       if (boss.motion) {
         const motion = boss.motion;
@@ -2099,31 +2460,48 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         const warning = boss.warning;
         warning.remaining -= dt;
         if (warning.remaining > EPS) return;
-        const damage = boss.damage ?? Math.round((small?27:33)*zoneProfile(state.zone).bossDamage);
-        if (warning.stageIndex === 3 && !warning.followUp) {
+        const damage = (boss.damage ?? Math.round((small?27:33)*zoneProfile(state.zone).bossDamage))*(1+.10*(warning.stageIndex-1));
+        const hazard=hazardAttacks[warning.pattern];
+        if (kit&&warning.stageIndex>=2&&!warning.followUp&&(warning.stageIndex===3||boss.endChapter)
+            && (boss.endChapter||boss.attack%2===0)){
+          const combo=boss.orders?.[warning.stageIndex===2?2:4];
+          boss.pending=combo||(warning.pattern===kit.pair?(kit.sequence[2].find(value=>value!==warning.pattern)||'heavy'):kit.pair);
+        } else if (!kit && warning.stageIndex === 3 && !warning.followUp) {
           if (warning.pattern === 'charge') boss.pending = 'charge';
           if (warning.pattern === 'split') boss.pending = 'heavy';
         }
-        if (boss.operation==='overclock' && !warning.followUp && boss.attack%4===0) {
+        if (!kit && boss.operation==='overclock' && !warning.followUp && boss.attack%4===0) {
           boss.pending ??= small ? 'rake' : 'heavy';
         }
         if (warning.pattern === 'charge') {
           boss.motion = { x: warning.x, fromX: boss.x, fromZ: boss.z, age: 0, damage, radius: warning.width / 2, landed: false };
           boss.attackIn = boss.pending ? .25 : .48;
+        } else if(hazard){
+          const hit=warning.lanes.find(lane=>Math.abs(state.x-lane.x)<=lane.width/2+EPS);
+          if(hit)hurt(damage*hazard.ratio,'blast',hit.x);
+          for(const lane of warning.lanes)bossBeat(boss,'impact',{x:lane.x,z:4,pattern:warning.pattern,warning,lane});
+          if(!boss.pending)boss.recovery=.43*(kit?.pace||1);
+          boss.attackIn=boss.pending?.27:.52*(kit?.pace||1);
         } else {
           const config = carrierAttacks[warning.pattern];
           const side = warning.pattern === 'heavy' ? (boss.attack % 2 === 0 ? -1 : 1) * .27 : 0;
           for (const offset of config.offsets) {
             enemyBullet(boss.x + side, boss.z, warning.x + offset, damage, warning.pattern, config.speed, config.radius);
           }
-          if (!boss.pending) boss.recovery = .58;
-          boss.attackIn = boss.pending ? .30 : .55;
+          if (!boss.pending) boss.recovery = .58*(kit?.pace||1);
+          boss.attackIn = boss.pending ? .30 : .55*(kit?.pace||1);
         }
         boss.warning = null;
         boss.attack++;
         if (boss.shellFloor) {
-          boss.shellFloor=boss.operation==='overclock'&&boss.attack===1?.32:0;
-          if (!boss.shellFloor) bossBeat(boss,'shellOpen',{text:'首领装甲开启，趁机集火'});
+          const prior=boss.shellFloor;
+          if(boss.shieldGate){
+            if(prior===.68)boss.shellFloor=.32;
+            else if(prior===.32&&warning.stageIndex>=2&&(!boss.endChapter||warning.followUp))
+              boss.shellFloor=small?0:.14;
+            else if(prior===.14&&warning.stageIndex===3&&(!boss.endChapter||warning.followUp))boss.shellFloor=0;
+          }else boss.shellFloor=boss.operation==='overclock'&&boss.attack===1?.32:0;
+          if(prior!==boss.shellFloor)bossBeat(boss,'shellOpen',{text:boss.shellFloor?'装甲滑开 · 集火蓄能板':'装甲脱落 · 全力进攻'});
         }
         if (warning.stageIndex === boss.stageIndex) boss.stageAttacks = (boss.stageAttacks || 0)+1;
         bossBeat(boss,'attack',{x:warning.x,pattern:warning.pattern,warning});
@@ -2131,9 +2509,9 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         boss.attackIn -= dt;
         if (boss.attackIn > EPS) return;
         const warning = boss.warning = nextBossWarning(boss);
-        const text = warning.pattern === 'split' ? '两侧炮火 · 中间可走'
+        const text = hazardAttacks[warning.pattern]?.text || (warning.pattern === 'split' ? '两侧炮火 · 中间可走'
           : warning.pattern === 'charge' ? (warning.followUp?'二次突进 · 继续躲避':'直线突进 · 横移躲避')
-          : warning.followUp ? '主炮追击 · 离开标线' : '炮火预警 · 离开标线';
+          : warning.followUp ? '主炮追击 · 离开标线' : '炮火预警 · 离开标线');
         bossBeat(boss,'warning',{x:warning.x,pattern:warning.pattern,warning,text});
       }
     }
@@ -2158,6 +2536,15 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     }
     function splashImpact(bullet,target,hostile) {
       if (!bullet.splash) return;
+      if(bullet.style==='cannon'){
+        if(!bullet.mine)return;
+        const delay=.46;
+        const mark={delivery:'mine',role:'weapon',style:'cannon',x:target.x,z:target.z,id:nextId('mine'),name:'延时重力雷',
+          radius:.57,depth:bullet.splash,damage:bullet.damage*.72,castMeters:state.meters,delay,at:state.time+delay};
+        state.weaponStrikes.push(mark);
+        signal('weaponStrike',{...mark,stage:'warning'});
+        return;
+      }
       const area={x:target.x,z:target.z,id:bullet.id,style:bullet.style,radius:.54,depth:bullet.splash};
       signal('weaponStrike',{...area,stage:'impact',name:weapons[bullet.style].name});
       for(const enemy of hostile)if(enemy!==target&&!bullet.hits.has(enemy.id)&&!enemy.removed&&
@@ -2241,7 +2628,9 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
           }
           if (hit.gate) {
             if (hit.gate.converted) continue;
-            hit.gate.charge = Math.min(hit.gate.chargeMax, hit.gate.charge + (bullet.kind === 'leader' ? effects.charge || 1 : 1));
+            const chargePower=bullet.kind==='leader'?(effects.charge||1)*
+              (bullet.style==='cannon'&&bullet.mine?2.35:bullet.style==='nova'?1.5:1):bullet.kind==='mech'&&bullet.style==='rail'?1.8:1;
+            hit.gate.charge = Math.min(hit.gate.chargeMax, hit.gate.charge + chargePower);
             signal('gateCharge', { gate:hit.gate, x:hit.gate.x, z:state.gate.z });
             if (hit.gate.charge >= hit.gate.chargeMax) convertGate(hit.gate);
             bullet.removed = true;
@@ -2394,6 +2783,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         petStyle, petLevel, mechStyle, mechLevel, weaponStyle, weaponRank, armorRank } = state;
       state.result = Object.freeze({
         win, cleared, zone, role, name, kills, hp, maxHp, soldiers, pets:pets>0?1:0, mechs:mechs>0?1:0,
+        mission:state.mission,campaignCleared:Boolean(win&&state.mission?.finale),
         weapon, armor, firepower, petDisabled, mechDisabled, petStyle, petLevel, mechStyle, mechLevel, weaponStyle, weaponRank, armorRank,
         petRarity,mechRarity,critChance,critDamage,bonus,damage:damageReport(),
         enemySpawns:state.zoneEnemySpawns,enemyTarget:state.zoneEnemyTarget,
@@ -2438,7 +2828,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       state.phase = 'run';
       nextBoss = 'carrier';
       state.waveEnemySpawns=0;
-      state.waveEnemyTarget=state.zone===1?null:state.zoneEnemyTarget-state.zoneEnemySpawns;
+      state.waveEnemyTarget=state.zone===1?null:Math.max(1,state.zoneEnemyTarget-state.zoneEnemySpawns);
       state.enemyQueue=0;
       reinforcementAt=state.time+.4;
       lastEnemySpawnAt=-Infinity;
@@ -2450,9 +2840,12 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     }
     function advance() {
       if (state.phase !== 'result' || !state.result?.win) return false;
+      const healed=boundaryHealing();
+      state.hp+=healed;
       state.zone++;
       sector(false);
-      signal('zone', { zone: state.zone, operation:state.operation, x: state.x, z: 0, text: '进入第 ' + state.zone + ' 星区 · ' + state.operation.name });
+      signal('zone', { zone: state.zone, operation:state.operation, mission:state.mission,healed,x: state.x,z: 0,
+        text: '进入第 '+state.zone+' 星区 · '+(state.mission?.title||state.operation.name) });
       return true;
     }
     function restart() {
@@ -2468,14 +2861,15 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     }
     function canAutoSkill() {
       if ((state.phase!=='run'&&state.phase!=='boss')||state.gate?.waiting||state.skill.cd>EPS) return false;
-      if (state.boss) return state.boss.z<213&&!state.boss.removed;
       const effects=skillSpec.effects;
       const nearby=state.enemies.filter(enemy=>!enemy.removed&&enemy.z<206);
-      if (effects.guard || effects.shield || effects.slow) {
-        if (state.hp/state.maxHp<.84&&nearby.length) return true;
-        if (state.projectiles.some(p=>p.owner==='enemy'&&p.z<69&&Math.abs(state.x-(p.x+p.vx*p.z/(p.speed+SPEED)))<.28)) return true;
-      }
+      const soon=state.projectiles.some(p=>p.owner==='enemy'&&!p.removed&&p.z<74&&Math.abs(state.x-(p.x+p.vx*p.z/(p.speed+SPEED)))<.28);
+      const danger=soon||Boolean(state.boss?.warning)||nearby.some(e=>e.z<65&&Math.abs(e.x-state.x)<.31);
+      if(effects.healingPulses)return state.hp/state.maxHp<.86||danger;
+      if(effects.dodgeCharges)return soon;
+      if(effects.storeGuard||effects.shield||effects.escortShield||effects.aurora)return danger;
       if (effects.charge&&state.gate?.z<132&&state.gate.gates.some(g=>g.convertible&&!g.converted&&Math.abs(g.x-state.x)<.31)) return true;
+      if(state.boss)return state.boss.z<213&&!state.boss.removed&&!state.boss.entry;
       return nearby.length>=2;
     }
     function weaponTargets() {
@@ -2526,9 +2920,41 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         damageEnemy(target,raw,'weaponSkill',true,false,mark.style,execute);
       }
     }
+    function stageDrop({style,role='weapon',tier,signature=false,index=0,timing,target,x,z,radius,depth,damage,name}){
+      const duration=.29;
+      const delay=timing-duration;
+      const motion=state.boss?0:(target?.speed||0)*(fx().enemySlow||1)*timing;
+      const mark={id:nextId('fall'),delivery:'drop',role,style,tier,signature,index,x,z:Math.max(12,z-motion),radius,depth,
+        damage,name,delay,duration,at:state.time+delay,castMeters:state.meters};
+      state.weaponStrikes.push(mark);
+      signal('weaponStrike',{...mark,stage:'warning'});
+    }
+    function resolveTimedStrike(mark,enemies){
+      if(mark.delivery==='charge'){
+        attackPlayer(false,false,false,false,mark);
+        return;
+      }
+      const centerZ=Math.max(8,mark.z-(state.meters-mark.castMeters));
+      if(mark.delivery==='drop'&&!mark.falling){
+        signal('weaponStrike',{...mark,z:centerZ,castMeters:state.meters,stage:'trail'});
+        state.weaponStrikes.push({...mark,falling:true,at:state.time+mark.duration});
+        return;
+      }
+      signal('weaponStrike',{...mark,z:centerZ,castMeters:state.meters,stage:'impact'});
+      const source=mark.delivery==='mine'?'leader':mark.role==='mech'?'mech':'weaponSkill';
+      const hitRadius=mark.radius, hitDepth=mark.depth;
+      for(const enemy of enemies){
+        const offX=Math.abs(enemy.x-mark.x)/(hitRadius+(enemy===state.boss?.19:0));
+        const offZ=Math.abs(enemy.z-centerZ)/hitDepth;
+        if(offX>1||offZ>1)continue;
+        const damage=mark.damage*Math.max(.60,1-.27*Math.hypot(offX,offZ));
+        damageEnemy(enemy,damage,source,mark.style!=='swarm',false,mark.style);
+      }
+    }
     function applyWeaponStrike(mark) {
       const style=mark.style;
       const enemies=weaponTargets();
+      if(mark.delivery){resolveTimedStrike(mark,enemies);return;}
       if(style==='sword'||style==='curse'){
         advanceGuidedWeapon(mark,enemies);
         return;
@@ -2573,7 +2999,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
           target=enemies.filter(e=>!visited.has(e.id)&&!e.removed&&Math.abs(e.x-previous.x)<=chainWidth&&Math.abs(e.z-previous.z)<=chainDepth)
             .sort((a,b)=>Math.abs(a.z-previous.z)-Math.abs(b.z-previous.z))[0];
         }
-      } else if(style==='cannon'||style==='nova') {
+      } else if(style==='cannon') {
         const ring=mark.index===1;
         const center=state.boss||(!ring&&(enemies.find(enemy=>enemy.id===mark.targetId)||densest()))||
           {x:mark.impactX,z:Math.max(8,mark.impactZ-(state.meters-mark.castMeters))};
@@ -2581,13 +3007,11 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
           const followup=state.weaponStrikes.find(next=>next.castId===mark.castId&&next.index===1);
           if(followup)Object.assign(followup,{impactX:center.x,impactZ:center.z,castMeters:state.meters});
         }
-        const [width,depth,scale] = style==='cannon'
-          ? (ring?[.91,83,.92]:[.60,55,1.95])
-          : (ring?[.95,92,1.54]:[.59,63,1.30]);
+        const [width,depth,scale] = ring?[.91,83,.92]:[.60,55,1.95];
         signal('weaponStrike',{...mark,x:center.x,z:center.z,stage:'impact',radius:width,depth,ring});
         for(const enemy of enemies.filter(e=>Math.abs(e.x-center.x)<=width&&Math.abs(e.z-center.z)<=depth)) {
           const distance=Math.hypot((enemy.x-center.x)/width,(enemy.z-center.z)/depth);
-          if(style==='cannon'&&ring&&distance<.43)continue;
+          if(ring&&distance<.43)continue;
           damageEnemy(enemy,mark.damage*scale*Math.max(.62,1-.28*distance),'weaponSkill',true,false,style);
         }
         return;
@@ -2609,6 +3033,17 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       const damage=11+profile.baseDamage*1.25+2.5*Math.sqrt(state.zone);
       const targets=weaponTargets();
       signal('weaponSkill',{skill:state.weaponSkill,style,x:state.x,z:0,text:spec.name});
+      if(style==='nova'){
+        const target=state.boss||targets.slice().sort((a,b)=>{
+          const crowd=t=>targets.filter(i=>Math.abs(i.x-t.x)<.65&&Math.abs(i.z-t.z)<48).length;
+          return crowd(b)-crowd(a)||a.z-b.z;
+        })[0];
+        const x=target?.x??state.x,z=target?.z??108;
+        for(const [index,timing,radius,depth,scale] of [[0,.59,.54,54,1.84],[1,1.19,.88,70,1.76]]){
+          stageDrop({style,timing,target,index,x,z,radius,depth,damage:damage*scale,name:spec.name});
+        }
+        return true;
+      }
       if(style==='sword'||style==='curse') {
         const isSword=style==='sword', count=isSword?12:1;
         const selected=isSword?targets:curseTargets(targets);
@@ -2627,15 +3062,15 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         }
         return true;
       }
-      const times={pulse:[.12,.33,.55],nova:[.23,.62],cannon:[.43,.78],corona:[.25,.46]};
+      const times={pulse:[.12,.33,.55],cannon:[.43,.78],corona:[.25,.46]};
       const castId=nextId('cast');
-      const markTarget=style==='cannon'||style==='nova'?targets.slice().sort((a,b)=>{
+      const markTarget=style==='cannon'?targets.slice().sort((a,b)=>{
         const crowd=target=>targets.filter(i=>Math.abs(i.x-target.x)<.65&&Math.abs(i.z-target.z)<48).length;
         return crowd(b)-crowd(a);
       })[0]:targets[0];
       for(const [index,delay] of (times[style]||[.19]).entries()) {
         const target=markTarget;
-        const [radius,depth]={cannon:index?[.91,83]:[.60,55],nova:index?[.95,92]:[.59,63],
+        const [radius,depth]={cannon:index?[.91,83]:[.60,55],
           corona:index?[.46,236]:[.21,236],scatter:[.86,44],bare:[.56,38]}[style]??[.31,35];
         const mark={id:nextId('wx'),castId,style,index,x:state.x,z:target?.z??96,targetId:target?.id,
           impactX:target?.x??state.x,impactZ:target?.z??96,castMeters:state.meters,
@@ -2691,12 +3126,105 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       }
       if (state.strikes.length) state.strikes=state.strikes.filter(mark=>mark.remaining>EPS);
     }
+    function talentTargets() {
+      return (state.boss?[state.boss]:state.enemies).filter(e=>!e.removed&&e.hp>EPS&&e.z>=0&&e.z<=248);
+    }
+    function talentCue(stage,x,z,details={}) {
+      signal('skillStrike',{role,stage,x,z,...details});
+    }
+    function healTalent(rate) {
+      const amount=Math.min(state.maxHp-state.hp,Math.round(state.maxHp*rate*(passive.healing||1)));
+      if(amount<=EPS||state.hp<=0)return;
+      state.hp=roundStat(state.hp+amount);
+      talentCue('heal',state.x,0,{amount,text:'生命 +'+amount});
+    }
+    function talentShot(target,power,{style,start=state.x,spread=0,radius=.14,pierce=0,homing=1.35,range=245}={}) {
+      start=clamp(start,-1,1);
+      const speed=235, approach=state.boss?0:SPEED+(target?.speed||0);
+      const vx=target ? (target.x-start)*(speed+approach)/Math.max(26,target.z-3)+spread : spread;
+      return launch({owner:'player',kind:'talentShot',style,x:start,z:3,vx,speed,range,damage:power,
+        radius,pierce,homing,targetId:target?.id});
+    }
+    function clearTalent(limit,depth,maxOffset=2) {
+      const blocked=state.projectiles.filter(p=>p.owner==='enemy'&&!p.removed&&p.z>0&&p.z<=depth&&Math.abs(p.x-state.x)<=maxOffset)
+        .sort((a,b)=>a.z-b.z).slice(0,limit);
+      for(const p of blocked){
+        p.removed=true;
+        talentCue('break',p.x,p.z);
+      }
+      return blocked.length;
+    }
+    function fireTalentBeat(kind,index=0) {
+      const x=state.x, profile=combatProfile(state), base=profile.baseDamage;
+      const targets=talentTargets().sort((a,b)=>a.z-b.z);
+      const front=targets.find(e=>e===state.boss||Math.abs(e.x-x)<.32);
+      if(kind==='heal')return healTalent(skillSpec.effects.healRate*(dangerHealth(state)?passive.crisisHeal||1:1));
+      if(kind==='aurora'){
+        const count=clearTalent(1+((state.pets&&!state.petDisabled)?passive.extraDispel:0),138);
+        return talentCue('pulse',x,0,{radius:.64,count,index,toZ:138});
+      }
+      if(kind==='counter'){
+        const stored=state.skill.stored;
+        state.skill.stored=0;
+        if(!stored)return;
+        const power=base*.68+state.armor*profile.progression*.85+stored*1.95;
+        for(const e of targets)if(e.z<=158&&(e===state.boss||Math.abs(e.x-x)<=.54))damageEnemy(e,power,'talentShot',true);
+        return talentCue('counter',x,0,{amount:stored,toX:front?.x??x,toZ:front?.z??145,text:'反击 '+stored});
+      }
+      if(kind==='echo'){
+        const target=targets[(index===1&&targets.length>1)?1:0];
+        const spread=index===1?.11:index===2?-.11:0;
+        talentShot(target,base*(.86+.21*index),{style:'talentEcho',spread});
+        return talentCue('echo',x,0,{index,toX:target?.x??x,toZ:target?.z??133});
+      }
+      if(kind==='focus'){
+        const target=front||targets[0];
+        const power=base*1.42+profile.mechDamage*.52+profile.soldierDamage*.17;
+        talentShot(target,power,{style:'talentFocus',radius:.23,pierce:2});
+        return talentCue('focus',x,0,{toX:target?.x??x,toZ:target?.z??143});
+      }
+      if(kind==='needle'){
+        const origin=state.skill.lockLane;
+        talentShot(null,base*2.60,{style:'talentNeedle',start:origin,homing:0,pierce:3,radius:.13,range:292});
+        return talentCue('focus',origin,0,{toX:origin,toZ:255,text:'超导贯穿'});
+      }
+      if(kind==='comets'||kind==='barrage'){
+        const comets=kind==='comets', split=comets?.33:.22;
+        const lenses=comets?[-split,split]:[-split,0,split];
+        const power=base*(comets?.82:.58)+(!comets?Math.sqrt(state.soldiers)*profile.progression*3.2:0);
+        for(const side of lenses){
+          const start=clamp(x+side*.38,-1,1), center=x+side;
+          const aimed=targets.find(e=>e===state.boss||Math.abs(e.x-center)<(comets?.33:.29));
+          talentShot(aimed,power,{style:comets?'talentComet':'talentSalvo',start,spread:side*.85,
+            homing:0,radius:comets?.21:.14,pierce:comets?0:1,range:comets?182:235});
+          talentCue('rally',start,0,{index,toX:aimed?.x??center,toZ:aimed?.z??136});
+        }
+        return;
+      }
+      if(kind==='rhythm'){
+        const range=[108,141,174,226][index], width=[.55,.68,.81,1.06][index];
+        const power=base*(index===3?1.32:.74)+zoneProfile(state.zone).pulsePower*(index===3?13:7);
+        for(const e of targets)if(e.z<range&&(e===state.boss||Math.abs(e.x-x)<=width))damageEnemy(e,power,'pulse',index===3);
+        talentCue('pulse',x,0,{index,radius:width,toZ:range,count:index+1,text:(index+1)+'/4'});
+      }
+    }
+    function addTalentBeats(kind,times) {
+      times.forEach((delay,index)=>{
+        if(delay===0)fireTalentBeat(kind,index);
+        else state.talentBeats.push({at:state.time+delay,kind,index});
+      });
+    }
     function activateSkill() {
       if ((state.phase !== 'run' && state.phase !== 'boss') || state.gate?.waiting || state.skill.cd > EPS) return false;
       state.skill.cd = skillSpec.cooldown;
       state.skill.active = skillSpec.duration;
       const effects = skillSpec.effects;
-      state.skill.shield = effects.shield ? effects.shield+Math.round(.24*(state.maxHp-START_HP)) : 0;
+      state.skill.shield = effects.shield ? effects.shield+Math.round(.24*(state.maxHp-START_HP)) : effects.escortShield
+        ? Math.round(state.maxHp*(.08+Math.min(.10,Math.sqrt((state.petDisabled?0:state.pets)+(state.mechDisabled?0:state.mechs))*.024))) : 0;
+      state.skill.charges=effects.dodgeCharges||0;
+      state.skill.stored=0;
+      state.skill.dodgeUntil=-Infinity;
+      signal('skill', { skill: state.skill, x: state.x, z: 0, text: state.skill.name });
       if(state.skill.shield)shieldSignal('gain','talent',state.skill.shield,state.skill.shield);
       state.skill.summoned = Boolean(effects.spirit);
       if (effects.orbital) {
@@ -2704,20 +3232,25 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         state.nextSalvo={at:state.time+.58,remaining:2};
       }
       if (effects.legion) signal('skillStrike',{x:state.x,z:0,role,stage:'legion',count:effects.legion,duration:skillSpec.duration});
-      if (effects.clear) {
-        state.projectiles = state.projectiles.filter(item => item.owner === 'player' || item.z > effects.clear);
+      if(effects.clear)clearTalent(6,effects.clear);
+      if(effects.healingPulses)addTalentBeats('heal',Array.from({length:effects.healingPulses},(_,i)=>i+1));
+      if(effects.aurora)addTalentBeats('aurora',[0,2.8]);
+      if(effects.focus)addTalentBeats('focus',[.18]);
+      if(effects.needle){
+        state.skill.lockLane=state.x;
+        talentCue('rally',state.x,0,{toX:state.x,toZ:255,text:'正在蓄力'});
+        addTalentBeats('needle',[.62]);
       }
-      if (effects.pulse) {
-        const power=effects.pulse*zoneProfile(state.zone).pulsePower;
-        for (const enemy of state.enemies) if (enemy.z < 225) damageEnemy(enemy,power,'pulse');
-        if (state.boss) damageEnemy(state.boss,power,'pulse');
-      }
-      signal('skill', { skill: state.skill, x: state.x, z: 0, text: state.skill.name });
+      if(effects.echo)addTalentBeats('echo',[.28,.96,1.64]);
+      if(effects.comets)addTalentBeats('comets',[0]);
+      if(effects.barrage)addTalentBeats('barrage',[.1,1.85]);
+      if(effects.rhythm)addTalentBeats('rhythm',[0,.85,1.70,2.55]);
       return true;
     }
 
     function tick(dt) {
       state.time += dt;
+      const activeBefore=state.skill.active>EPS;
       state.skill.cd = Math.max(0, state.skill.cd - dt);
       state.skill.active = Math.max(0, state.skill.active - dt);
       state.weaponSkill.cd=Math.max(0,state.weaponSkill.cd-dt);
@@ -2730,10 +3263,13 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         }
       }
       if (state.skill.active <= EPS) {
+        if(activeBefore&&state.skill.stored)fireTalentBeat('counter');
         if(state.skill.shield>0)shieldSignal('expire','talent',state.skill.shield,0);
         state.skill.shield = 0;
         state.skill.summoned = false;
+        state.skill.charges = 0;
       }
+      if(state.skill.charges&&Math.abs(state.x-state.targetX)>.16)state.skill.dodgeUntil=state.time+.21;
       state.x = moveToward(state.x,state.targetX,3.05*dt*(fx().move||1)*(passive.move||1));
       if (state.gate?.waiting) return;
       let distance = 0;
@@ -2744,7 +3280,6 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         if (node - state.meters < EPS) state.meters = node;
         state.totalMeters = (state.zone - 1) * 10000 + state.meters;
         distance = state.meters - oldMeters;
-        if(distance<=EPS&&state.zone>1&&oldMeters>=node-EPS)distance=SPEED*dt;
         if (!state.gate && state.meters >= gateDistance && node - state.meters >= 310) {
           state.gate = generateGate(null);
         }
@@ -2765,6 +3300,11 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         updateBoss(dt);
       }
       if (state.nextSalvo||state.strikes.length) updateStrikes(dt,distance);
+      if(state.talentBeats.length){
+        const ready=state.talentBeats.filter(beat=>beat.at<=state.time+EPS);
+        if(ready.length)state.talentBeats=state.talentBeats.filter(beat=>beat.at>state.time+EPS);
+        for(const beat of ready)fireTalentBeat(beat.kind,beat.index);
+      }
       if(state.weaponStrikes.length){
         const ready=state.weaponStrikes.filter(mark=>mark.at<=state.time+EPS);
         if(ready.length)state.weaponStrikes=state.weaponStrikes.filter(mark=>mark.at>state.time+EPS);
@@ -2773,11 +3313,13 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       shotTime -= dt;
       supportTime -= dt;
       const lead = shotTime <= EPS, support = supportTime <= EPS;
+      const petFire=state.pets>0&&!state.petDisabled&&state.time+EPS>=petShotAt;
+      const mechFire=state.mechs>0&&!state.mechDisabled&&state.time+EPS>=mechShotAt;
       const effects = fx();
       const pace = effects.cadence || 1;
-      if (lead) shotTime += 1 / (state.cadence * pace * (passive.cadence||1)*weaponCadence(state.weaponStyle));
+      if (lead) shotTime += 1 / weaponCadence(state.weaponStyle,state.cadence*pace*(passive.cadence||1));
       if (support) supportTime += .38 / supportCadenceFor(effects,legionTierFor(passive,state.soldiers+(effects.legion||0)));
-      if (lead || support) attackPlayer(lead, support);
+      if (lead || support || petFire || mechFire) attackPlayer(lead,support,petFire,mechFire);
       updateProjectiles(dt, distance);
       for (const enemy of state.enemies) {
         if (!enemy.removed && enemy.z <= 0) {
@@ -2788,8 +3330,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       state.enemies = state.enemies.filter(item => !item.removed);
       if (state.hp <= EPS) finish(false);
       else if (state.phase === 'boss' && state.boss.hp <= EPS) endBoss();
-      else if (state.phase === 'run' && state.meters >= bossDistance() &&
-          (state.zone===1||state.waveEnemySpawns>=state.waveEnemyTarget&&state.time-lastEnemySpawnAt>=2.5)) beginBoss();
+      else if (state.phase === 'run' && state.meters >= bossDistance()) beginBoss();
     }
     function step(dt) {
       if (!Number.isFinite(dt) || dt <= 0) return;
@@ -2805,10 +3346,10 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       }
     }
     return Object.freeze({ state, step, setLane, activateSkill, canAutoSkill, activateWeaponSkill, canAutoWeaponSkill,
-      damageReport, claim, advance, restart, confirmRefresh });
+      damageReport, claim, advance, restart, confirmRefresh, checkpoint });
   }
 
-  window.StarEngine = Object.freeze({ create, skills,passives,weapons,SPEED,combatProfile,zoneProfile,physicalLimits,companionTier,companionKit });
+  window.StarEngine = Object.freeze({ create, inspectCheckpoint,skills,passives,weapons,SPEED,combatProfile,zoneProfile,physicalLimits,companionTier,companionKit });
 })();
 
 </script>
@@ -4645,6 +5186,84 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       }
     });
   }
+  function campaignHull(c,b,p,frame,tint,h){
+    const {path,line,oval,joint,mix,glow}=b;
+    const metal=mix(-34,-56,42,38,W,'#a7bccf','#526b87','#213953');
+    const armor=mix(0,-48,0,43,tint,'#3b5775','#183452');
+    const bright=p.windup>.45?'#fff0bd':tint;
+    const bob=sin(p.t*5)*2-p.attack*6;
+    joint(0,h*.54+bob,p.lean*.08,()=>{
+      if(frame==='interceptor'){
+        for(const side of [-1,1])joint(side*6,0,side*p.windup*.07,()=>{
+          path('M2-16L39-35 75-31 57-5 67 6 27 30 10 25 21 8Z',metal,O,3);
+          path('M20-14L64-27 45-5 34-2Z',armor,O,1.6);
+          line([33,18,56,8,60,3],bright,2.3);
+          path('M22 16L37 12 35 26 26 37 17 29Z','#324866',O,2);
+          glow(26,31,11,tint,.57);
+        },side);
+        path('M0-51L24-17 14 37 0 46-14 37-24-17Z',metal,O,3.4);
+        path('M0-37L10-13 6 19H-6L-10-13Z','#142c48',O,1.8);
+        line([-5,3,0,8,5,3],bright,3.5);
+      }else if(frame==='tanks'){
+        for(const side of [-1,1])joint(side*52,14,side*.03,()=>{
+          path('M-24-26H21L29-15V25L16 39H-17L-29 26V-13Z','#17293a',O,3.8);
+          path('M-19-19H19L22 27 12 33H-12L-22 27Z',metal,O,2);
+          for(let i=0;i<5;i++)line([-19,-13+i*9,19,-13+i*9],'#32495b',3.4);
+        },side);
+        path('M-59 2L-38-28H38L59 2 47 36 26 41H-26L-47 36Z',armor,O,3.5);
+        path('M-31-23L-19-43H19L31-23 27 16H-27Z',metal,O,3);
+        for(const x of [-13,13]){
+          path(x<0?'M-25-54H-10L-9 5H-27Z':'M10-54H25L27 5H9Z','#23394d',O,2.5);
+          oval(x*1.38,-53+p.attack*4,8,4.5,bright,O,1.5);
+        }
+        line([-21,19,-12,25,12,25,21,19],bright,3);
+      }else if(frame==='array'){
+        for(const side of [-1,1])joint(42*side,-6,side*.13+side*sin(p.t*1.7)*.07,()=>{
+          path('M-23-14L41-40 61-21 16 22-21 21Z',metal,O,3);
+          path('M-16-10L38-31 49-20 12 14-18 14Z','#233f6a',O,1.7);
+          for(let i=0;i<4;i++)line([3+i*10,-13-i*4,4+i*8,10-i*7],bright,1.5);
+        },side);
+        path('M0-57L37-14 29 24 0 51-29 24-37-14Z',armor,O,4);
+        path('M0-42L17-13 10 23 0 35-10 23-17-13Z','#1b3459',O,2.2);
+        for(let i=0;i<3;i++)oval(0,-16+i*13,5.5,5.5,i===1?W:bright,O,1.15);
+      }else if(frame==='drone'){
+        for(const side of [-1,1])for(let i=0;i<3;i++)joint(side*(39+i*15),-25+i*19,side*.37,()=>{
+          path('M-21-13L7-22 25-8 18 14-2 19-21 7Z',metal,O,2.4);
+          oval(5,0,5.3,5.3,bright,O,1.4);
+          line([-13,3,-8,10,8,11],'#b9d8e8',1.9);
+        },side);
+        path('M-37-31L0-50 37-31 46 6 22 41H-22L-46 6Z',armor,O,3.6);
+        path('M-26-15L0-29 26-15 19 19 0 31-19 19Z','#183551',O,2);
+        for(const x of [-14,0,14])oval(x,6,5,11,bright,'#0b2640',2);
+      }else if(frame==='station'){
+        oval(0,13,74,31,'#17354d','#a9c9d2',3.5);
+        oval(0,13,64,23,'#466787',O,3);
+        for(const x of [-64,-43,43,64]){
+          const yy=Math.abs(x)===64?8:-18;
+          joint(x,yy,0,()=>{
+            path('M-12-19L-7-26H9L15-15V19L6 26H-7L-15 16Z',metal,O,2.5);
+            line([-7,5,-4,12,6,12,9,5],bright,2.2);
+          });
+        }
+        path('M-42-12L-29-46H28L42-12 30 25 0 43-30 25Z',armor,O,3.6);
+        oval(0,-2,23,22,'#173454',O,2.6);oval(0,-2,16,15,null,bright,3.2);
+        line([-11,-2,11,-2],W,2.7);line([0,-13,0,9],W,2.7);
+      }else{
+        for(const side of [-1,1])joint(side*5,-3,0,()=>{
+          path('M17-24L46-50 59-45 56-19 87-3 89 16 69 35 46 43 17 29Z',metal,O,3.3);
+          path('M52-21L75-1 75 18 54 30 45 21 43-6Z',armor,O,2);
+          line([55,-11,67,1,67,17,52,24],bright,2.4);
+          path('M42 29L65 28 61 44 47 53 34 46Z','#254160',O,2.6);
+          glow(49,46,12,tint,.67);
+        },side);
+        path('M0-58L28-35 39 1 27 36 0 55-27 36-39 1-28-35Z',armor,O,4.2);
+        path('M0-34L19-14 12 23 0 36-12 23-19-14Z','#122d51',O,2.2);
+        line([-12,-12,0,-22,12,-12,8,4,-8,4,-12,-12],bright,3.3);
+        oval(0,14,6,6,bright,O,1.8);
+      }
+      if(p.windup||p.attack)glow(0,5,38+p.windup*21,tint,p.windup*.38+p.attack*.23);
+    });
+  }
   const render={drone,gunner,charger,mortar,skimmer,hunter,carrier};
   function draw(c,o={}){
     const kind=Object.hasOwn(render,o.kind)?o.kind:'drone';
@@ -4660,7 +5279,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       const b=ctxTools(c);
       if(o.shadow!==false)b.oval(5,h-3,w*.66,shadowHeight*.5,'#15264963',null,1,0);
       if(p.hit)c.translate(sin(p.t*91)*p.hit*3, -p.hit*1.8);
-      render[kind](c,b,p);
+      if(o.frame&&(kind==='hunter'||kind==='carrier'))campaignHull(c,b,p,o.frame,o.color||'#68e2ff',h);
+      else render[kind](c,b,p);
       if(p.hit){
         const y=h*.53;
         b.glow(0,y,h*.41,'#ff8ba6',p.hit*.79);
@@ -5586,7 +6206,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   // and ! accents the attack. Bars 5–8 supply a contrasting phrase and a pickup.
   const SCORES = {
     title: {
-      name: '星港启航', bpm: 126, level: 0.22, pulse: 0.25,
+      name: '星港启航', bpm: 108, level: 0.23, pulse: 0.25,
       chord: [
         ['E2', 'B2', 'E4', 'G4', 'B4'], ['C2', 'G2', 'E4', 'G4', 'C5'],
         ['G2', 'D3', 'D4', 'G4', 'B4'], ['D2', 'A2', 'D4', 'F#4', 'A4'],
@@ -5604,12 +6224,13 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         'D#6 ~ B5 . | A5 . F#5 . | D#5 ~ ~ . | F#5 . B4 .',
       ],
       bass: 'r ~ . f | r . o . | f ~ . r | o . f .',
-      arp:  '. a b . | . c . b | . a b . | c . b .',
-      drum: 'kh . h . | sh . h . | h . k h | sh . h .',
+      arp:  '. . a . | . c . . | . . b . | . . c .',
+      drum: ['kh . . . | s . . h | k . . . | s . h .',
+        'kh . . . | s . h . | k . k . | s . h .'],
     },
 
     combat: {
-      name: '星轨突进', bpm: 158, level: 0.25, pulse: 0.25,
+      name: '星轨突进', bpm: 132, level: 0.24, pulse: 0.25,
       chord: [
         ['D2', 'A2', 'F4', 'A4', 'D5'], ['A#1', 'F2', 'F4', 'A#4', 'D5'],
         ['C2', 'G2', 'G4', 'C5', 'E5'], ['A1', 'E2', 'E4', 'G4', 'C#5'],
@@ -5627,12 +6248,13 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         'E5 . A5 G5 | E6 ~ . C#6 | G5 A5 . E5 | C#5 . E5 .',
       ],
       bass: 'r . r o | r f r . | r . r o | f r o .',
-      arp:  '. . a . | b . c b | . a . c | b . c .',
-      drum: 'kh . h k | sh . h k | kh . h k | sh . s h',
+      arp:  '. . a . | . . c . | . b . c | . . c .',
+      drum: ['kh . . k | s . h . | k . h . | s . h .',
+        'kh . h . | s . h k | k . . k | s . h .'],
     },
 
     boss: {
-      name: '巨舰来袭', bpm: 172, level: 0.25, pulse: 0.125,
+      name: '巨舰来袭', bpm: 144, level: 0.24, pulse: 0.125,
       chord: [
         ['F#2', 'C#3', 'F#4', 'A4', 'C#5'], ['F#2', 'C#3', 'F#4', 'G4', 'C#5'],
         ['D2', 'A2', 'F#4', 'A4', 'D5'], ['E2', 'B2', 'G#4', 'B4', 'D5'],
@@ -5649,9 +6271,89 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         'C6! ~ A5 . | F#5 F#5 . C5 | F#5! . A5 . | C6 D6 C6 .',
         'G#5! ~ . B5 | F6 ~ . E6 | D6 . B5 G#5 | F5 ~ . C#5',
       ],
-      bass: 'r r . c# | r . r f | r r . o | r f r .',
-      arp:  '. c . b | . a c . | c . . b | a . c b',
-      drum: 'kh . k h | h k h . | sh . k h | h k s h',
+      bass: 'r ~ . c# | r . r . | r ~ . o | r . f .',
+      arp:  '. . c . | . a . . | c . . . | . . c .',
+      drum: ['kh . k . | s . . h | k . k . | s . h .',
+        'kh . h k | s . k . | k . . h | s . . k'],
+    },
+
+    patrol: {
+      name: '边境巡航', bpm: 104, level: 0.24, pulse: 0.25,
+      chord: [
+        ['A2', 'E3', 'C#4', 'E4', 'B4'], ['F#2', 'C#3', 'C#4', 'E4', 'A4'],
+        ['D2', 'A2', 'F#4', 'A4', 'C#5'], ['E2', 'B2', 'G#4', 'B4', 'F#5'],
+        ['C#2', 'G#2', 'E4', 'G#4', 'B4'], ['F#2', 'C#3', 'F#4', 'A4', 'C#5'],
+        ['D2', 'A2', 'F#4', 'A4', 'C#5'], ['E2', 'B2', 'G#4', 'B4', 'D5'],
+      ],
+      lead: [
+        '. . E5 ~ | A5 ~ ~ . | C#6 ~ B5 . | E5 ~ ~ .',
+        '. . C#5 ~ | E5 ~ ~ . | A5 ~ G#5 . | F#5 ~ ~ .',
+        '. . F#5 ~ | A5 ~ . B5 | C#6 ~ ~ A5 | F#5 ~ ~ .',
+        'G#5 ~ . E5 | F#5 ~ . . | B5 ~ ~ G#5 | E5 ~ ~ .',
+        'E5 ~ G#5 . | B5 ~ ~ C#6 | E6 ~ ~ . | D#6 ~ B5 .',
+        'C#6 ~ ~ A5 | F#5 ~ ~ . | E5 ~ A5 ~ | G#5 ~ ~ .',
+        'F#5 ~ E5 . | A5 ~ ~ . | C#6 ~ E6 . | F#6 ~ ~ .',
+        'F#6 ~ E6 . | B5 ~ G#5 . | F#5 ~ ~ . | B4 ~ ~ .',
+      ],
+      bass: ['r ~ ~ . | . . f . | r ~ . . | o ~ . .',
+        'r ~ ~ . | . . f . | o ~ . . | f ~ . .'],
+      arp:  '. . a . | b . . . | . . c . | . b . .',
+      drum: ['kh . . . | s . . h | k . . . | s . h .',
+        'kh . . . | s . . h | . . k . | s . . .'],
+      leadLevel: 0.165,
+    },
+
+    breach: {
+      name: '破门行动', bpm: 124, level: 0.24, pulse: 0.125,
+      chord: [
+        ['G2', 'D3', 'G4', 'A#4', 'D5'], ['F2', 'C3', 'F4', 'A4', 'C5'],
+        ['D#2', 'A#2', 'G4', 'A#4', 'D5'], ['D2', 'A2', 'F#4', 'A4', 'C5'],
+        ['C2', 'G2', 'G4', 'C5', 'D#5'], ['G2', 'D3', 'G4', 'A#4', 'D5'],
+        ['D#2', 'A#2', 'G4', 'A#4', 'D5'], ['D2', 'A2', 'F#4', 'A4', 'C5'],
+      ],
+      lead: [
+        'G4! . . A#4 | C5 . D5 ~ | . A#4 . D5 | F5 . D5 .',
+        'F4! . . A4 | C5 . F5 ~ | . A5 . G5 | F5 . C5 .',
+        'G4! . . A#4 | D#5 . G5 ~ | . F5 . D#5 | D5 . A#4 .',
+        'A4! . . C5 | D5 . F#5 ~ | . C5 . A4 | F#4 . . .',
+        'C5! ~ . . | D#5 . G5 . | C6 ~ . A#5 | G5 . D#5 .',
+        'D5! ~ . . | G5 . A#5 . | D6 ~ . C6 | A#5 . G5 .',
+        'A#4! . D#5 . | G5 ~ . F5 | A#5 ~ . G5 | D#5 . A#4 .',
+        'C5! . F#5 . | A5 ~ . G5 | F#5 . D5 . | C5 . A4 .',
+      ],
+      bass: ['r . . r | . f . . | o ~ . f | . r . .',
+        'r . . f | . o . . | f . r . | . . r .'],
+      arp:  '. . b . | . a . c | . . b . | . a . .',
+      drum: ['kh . . k | s . h . | . k h . | s . . h',
+        'kh . h . | s . . k | h . k . | s . h .'],
+      leadLevel: 0.205,
+    },
+
+    eclipse: {
+      name: '黑星反击', bpm: 138, level: 0.24, pulse: 0.125,
+      chord: [
+        ['C2', 'G2', 'G4', 'C5', 'D#5'], ['G#2', 'D#3', 'G4', 'G#4', 'C5'],
+        ['F2', 'C3', 'F4', 'G#4', 'C5'], ['G2', 'D3', 'F4', 'G4', 'B4'],
+        ['D#2', 'A#2', 'G4', 'A#4', 'D5'], ['G#2', 'D#3', 'G4', 'G#4', 'C5'],
+        ['F2', 'C3', 'F#4', 'G#4', 'C5'], ['G2', 'D3', 'F4', 'G4', 'B4'],
+      ],
+      lead: [
+        'C5! ~ ~ . | . G4 C5 . | D#5 ~ D5 . | G4 ~ . .',
+        'G#4! ~ ~ . | . C5 D#5 . | G5 ~ F5 . | D#5 ~ . .',
+        'F5! ~ ~ ~ | . C5 F5 . | G#5 ~ G5 . | F5 ~ . .',
+        'G5! ~ ~ ~ | F5 ~ D5 . | B4 ~ C5 . | D5 ~ . .',
+        'D#5! ~ G5 . | A#5 ~ ~ . | D6 ~ C6 . | A#5 ~ . .',
+        'G#5! ~ C6 . | D#6 ~ ~ . | G6 ~ D#6 . | C6 ~ . .',
+        'F#5! ~ F5 . | G#5 ~ ~ . | C6 ~ G#5 . | F5 ~ . .',
+        'G5! ~ B5 . | D6 ~ ~ . | F6 ~ D6 . | B5 ~ G5 .',
+      ],
+      bass: ['r ~ . r | . . f . | r ~ ~ . | . o f .',
+        'r ~ . o | . . f . | r ~ ~ . | . f r .'],
+      arp:  '. . . a | . b . . | . . . c | . b a .',
+      drum: ['kh . . k | . . h . | sh . . k | . . h .',
+        'kh . . . | . k . h | sh . k . | . h . k'],
+      leadLevel: 0.20,
+      halfTime: true,
     },
   };
 
@@ -5663,14 +6365,20 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   };
   const hz = note => 440 * Math.pow(2, (note - 69) / 12);
   const mod = (index, length) => ((index % length) + length) % length;
+  const bars = expression => (Array.isArray(expression) ? expression : [expression]).map(grid);
+  const contains = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 
   function compile(score) {
     const steps = [];
-    const bass = grid(score.bass);
-    const arp = grid(score.arp);
-    const drum = grid(score.drum);
+    const bassBars = bars(score.bass);
+    const arpBars = bars(score.arp);
+    const drumBars = bars(score.drum);
     for (let bar = 0; bar < score.chord.length; bar++) {
       const lead = grid(score.lead[bar]);
+      const bass = bassBars[bar % bassBars.length];
+      const arp = arpBars[bar % arpBars.length];
+      const drum = drumBars[bar % drumBars.length];
+      if ([lead, bass, arp, drum].some(phrase => phrase.length !== 16)) throw new Error('Invalid 16-step music bar: ' + score.name);
       const [root, fifth, a, b, c] = score.chord[bar].map(midi);
       const bassNotes = { r: root, f: fifth, o: root + 12, 'c#': root + 1 };
       const arpNotes = { a, b, c };
@@ -5684,13 +6392,14 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
           events.push({ voice: 'lead', pitch: midi(accent ? note.slice(0, -1) : note), length: count, accent });
         }
         if (bass[i] in bassNotes) {
-          const length = bass[i + 1] === '~' ? 2 : 1;
+          let length = 1;
+          while (bass[i + length] === '~') length++;
           const pitch = score === SCORES.boss && bass[i] === 'c#' && (bar === 2 || bar === 4 || bar === 5)
             ? root + 12 : bassNotes[bass[i]];
           events.push({ voice: 'bass', pitch, length, accent: i % 4 === 0 });
         }
         if (arp[i] in arpNotes) events.push({ voice: 'arp', pitch: arpNotes[arp[i]], length: 1, accent: false });
-        const hits = bar % 4 === 3 && i === 14 ? drum[i] + 's' : drum[i];
+        const hits = bar % 4 === 3 && i === 14 ? drum[i] + (score.halfTime ? 'k' : 's') : drum[i];
         for (const hit of new Set(hits)) {
           if (hit !== '.') events.push({ voice: hit, accent: i % 4 === 0 });
         }
@@ -5792,23 +6501,25 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       if (voice === 'lead') {
         const note = hz(pitch);
         const hold = score.stepTime * (length - 0.13);
-        tone(ctx, mix.lead, start, hold, accent ? 0.25 : 0.21, preset.pulse[score.pulse], note, 0.006, 0.038, 0.56);
-        if (accent && score !== tracks.title) tone(ctx, mix.lead, start + 0.008, hold * 0.67, 0.048, 'triangle', note / 2, 0.003, 0.022, 0.45);
+        const volume = score.leadLevel ?? 0.185;
+        tone(ctx, mix.lead, start, hold, accent ? volume * 1.12 : volume, preset.pulse[score.pulse], note, 0.006, 0.038, 0.54);
+        if (accent && score !== tracks.title) tone(ctx, mix.lead, start + 0.008, hold * 0.67, 0.035, 'triangle', note / 2, 0.003, 0.022, 0.45);
       } else if (voice === 'bass') {
-        tone(ctx, mix.bus, start, score.stepTime * (length - 0.11), accent ? 0.33 : 0.25, 'triangle',
-          hz(pitch), 0.005, 0.028, 0.56);
+        tone(ctx, mix.bus, start, score.stepTime * (length - 0.17), accent ? 0.235 : 0.19, 'triangle',
+          hz(pitch), 0.009, 0.035, 0.62);
       } else if (voice === 'arp') {
-        tone(ctx, mix.arp, start, score.stepTime * 0.65, score === tracks.title ? 0.093 : 0.076,
+        tone(ctx, mix.arp, start, score.stepTime * 0.65, score === tracks.title ? 0.075 : 0.066,
           preset.pulse[0.125], hz(pitch), 0.003, 0.016, 0.39);
       } else if (voice === 'k') {
-        tone(ctx, mix.bus, start, 0.104, accent ? 0.25 : 0.17, 'sine', 139, 0.003, 0.027, 0.41, 43);
+        tone(ctx, mix.bus, start, 0.126, accent ? 0.405 : 0.29, 'sine', 157, 0.002, 0.032, 0.41, 50);
+        tone(ctx, mix.bus, start, 0.032, accent ? 0.145 : 0.079, 'triangle', 294, 0.001, 0.007, 0.23, 116);
       } else if (voice === 's') {
-        drumNoise(ctx, mix.bus, start, accent ? 0.113 : 0.061, accent ? 0.28 : 0.15,
-          preset.noise, 'bandpass', 1910, 0.18);
-        tone(ctx, mix.bus, start, 0.062, accent ? 0.105 : 0.058,
-          'triangle', 211, 0.002, 0.013, 0.2, 121);
+        drumNoise(ctx, mix.bus, start, accent ? 0.123 : 0.065, accent ? 0.45 : 0.19,
+          preset.noise, 'bandpass', 2130, 0.22);
+        tone(ctx, mix.bus, start, 0.082, accent ? 0.198 : 0.068,
+          'triangle', 229, 0.002, 0.020, 0.24, 148);
       } else if (voice === 'h') {
-        drumNoise(ctx, mix.hat, start, accent ? 0.043 : 0.029, accent ? 0.12 : 0.082,
+        drumNoise(ctx, mix.hat, start, accent ? 0.039 : 0.026, accent ? 0.064 : 0.041,
           preset.noise, 'highpass', 6200, 0.16);
       }
     }
@@ -5817,11 +6528,15 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   const audioAvailable = () => window.AudioContext || window.webkitAudioContext;
   const offlineAvailable = () => window.OfflineAudioContext || window.webkitOfflineAudioContext;
   let context = null;
+  let master = null;
   let scene = 'title';
+  let selected = 'auto';
+  let volume = 1;
   let enabled = true;
   let paused = false;
   let nextStep = 0;
   let transport = null;
+  const resolveTrack = () => scene && (selected === 'auto' ? scene : selected);
 
   function stop(keepPosition) {
     if (!transport) return;
@@ -5863,7 +6578,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   }
 
   function reconcile() {
-    const score = scene && tracks[scene];
+    const score = tracks[resolveTrack()];
     const canPlay = context && context.state === 'running' && score && enabled && !paused && !document.hidden;
     if (!canPlay) {
       stop(true);
@@ -5874,7 +6589,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     const now = context.currentTime;
     const when = now + 0.046;
     const active = {
-      score, mix: mixer(context, context.destination, score.level, now),
+      score, mix: mixer(context, master, score.level, now),
       anchorStep: nextStep, anchorTime: when, index: nextStep, time: when,
     };
     transport = active;
@@ -5888,6 +6603,9 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         const Audio = audioAvailable();
         context = sharedContext && sharedContext.state !== 'closed' ? sharedContext : Audio ? new Audio() : null;
         if (!context) return Promise.resolve(false);
+        master = context.createGain();
+        master.gain.value = volume;
+        master.connect(context.destination);
         context.addEventListener('statechange', reconcile);
       }
       if (context.state === 'running') {
@@ -5905,14 +6623,41 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     }
   }
 
-  function setScene(next) {
-    const id = next && Object.prototype.hasOwnProperty.call(tracks, next) ? next : null;
-    if (scene !== id) {
+  function switchTrack(previous) {
+    if (resolveTrack() !== previous) {
       stop(false);
-      scene = id;
       nextStep = 0;
     }
     reconcile();
+  }
+
+  function setScene(next) {
+    const previous = resolveTrack();
+    scene = next === 'title' || next === 'combat' || next === 'boss' ? next : null;
+    switchTrack(previous);
+  }
+
+  function setTrack(next) {
+    const previous = resolveTrack();
+    selected = contains(tracks, next) ? next : 'auto';
+    switchTrack(previous);
+  }
+
+  function setVolume(next) {
+    const value = Number(next);
+    if (!Number.isFinite(value)) return;
+    volume = Math.max(0, Math.min(1, value));
+    if (master && context.state !== 'closed') {
+      const when = context.currentTime;
+      if (context.state !== 'running') {
+        master.gain.cancelScheduledValues(when);
+        master.gain.value = volume;
+      } else {
+        if (master.gain.cancelAndHoldAtTime) master.gain.cancelAndHoldAtTime(when);
+        else master.gain.cancelScheduledValues(when);
+        master.gain.setTargetAtTime(volume, when, 0.014);
+      }
+    }
   }
 
   function setPaused(value) {
@@ -5936,7 +6681,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
 
   function getState() {
     return {
-      scene, enabled, paused, playing: Boolean(transport), contextState: context ? context.state : null,
+      scene, selected, resolved: resolveTrack(), volume, enabled, paused, playing: Boolean(transport),
+      contextState: context ? context.state : null,
       position: transport ? mod(transport.anchorStep + Math.floor(Math.max(0, context.currentTime - transport.anchorTime) / transport.score.stepTime),
         transport.score.steps.length) : nextStep,
     };
@@ -5944,7 +6690,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
 
   async function renderPreview(id, loopCount = 1) {
     const Offline = offlineAvailable();
-    const score = Object.prototype.hasOwnProperty.call(tracks, id) && tracks[id];
+    const score = contains(tracks, id) && tracks[id];
     if (!Offline || !score) throw new Error('Unsupported score or OfflineAudioContext');
     const loops = Math.max(1, Math.min(3, Math.floor(loopCount) || 1));
     const sampleRate = 32000;
@@ -5958,7 +6704,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     return offline.startRendering();
   }
 
-  window.StarMusic = Object.freeze({ setScene, setPaused, setEnabled, unlock, getState, renderPreview, tracks: metadata });
+  window.StarMusic = Object.freeze({ setScene, setTrack, setVolume, setPaused, setEnabled, unlock, getState, renderPreview, tracks: metadata });
 })();
 
 </script>
@@ -5981,6 +6727,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   const playOn = s => s && (s.phase === 'run' || s.phase === 'boss');
   const storeKey = 'shilu.16stars.records.1';
   const optionsKey = 'shilu.16stars.audio.1';
+  const soundSettingsKey = 'shilu.16stars.audio.2';
+  const checkpointKey='shilu.16stars.campaign.1';
   const autoSkillKey = 'shilu.16stars.autoTalent.1';
   const autoWeaponKey = 'shilu.16stars.autoWeapon.1';
   function readLocal(key, fallback) {
@@ -6012,7 +6760,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   const killColors={drone:'#b4eaff',gunner:'#b2beff',charger:'#ffc080',mortar:'#ffd58a',skimmer:'#f2a1ff',hunter:'#f3b2ff',carrier:'#ffc9e6'};
   const supportColors={single:'#9dcaff',cross:'#71dcff',salvo:'#9cf4ff',legion:'#9affca',scout:'#86ffac',guard:'#72f5ef',rail:'#ffd177',swarm:'#e1a7ff'};
   const attackLabels={charge:'突进 · 离开标线',rake:'横扫 · 闪到两侧',sweep:'扫射 · 离开标线',
-    split:'双侧夹击 · 走中间',heavy:'重炮 · 离开标线'};
+    split:'双侧夹击 · 走中间',heavy:'重炮 · 离开标线',rail:'贯穿炮 · 换道',bomb:'上空轰炸 · 离开落点',
+    flank:'两翼封锁 · 找空道',grid:'封锁阵列 · 走空道'};
   const allyShots={}, allyCallouts=new Map(), projectileOrigins=new Map();
   const flyingSwordPaths=new Map();
   const allyTierRank={green:0,blue:1,purple:2,gold:3};
@@ -6030,11 +6779,17 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   let fx = combatFX();
   let engine = null, result = null, activeRole = roles.includes(records.role) ? records.role : 'INFP';
   let screen = 'name', paused = false, picked = null, toastTimer = 0, last = 0, lastHud = 0, sectorStartTime = 0;
-  let lastPhase = '', wasWaiting = false, shotT = -10, hurtT = -10, noticeUntil = 0, bossAttackT = -10;
+  let lastPhase = '', wasWaiting = false, shotT = -10, hurtT = -10, noticeUntil = 0, bossAttackT = -10, missionUntil=0;
   let pointer = null, lean = 0, lastX = 0, rewardSource = null, castAt = -10;
   let clearBeat = null, lastHitSound = -10;
-  let audioOn = readLocal(optionsKey,true), audio = null;
   const music=window.StarMusic;
+  const audioStored=readLocal(soundSettingsKey,null), oldAudioEnabled=readLocal(optionsKey,true)!==false;
+  const intensity=(value,fallback)=>typeof value==='number'&&Number.isFinite(value)?clamp(value):fallback;
+  const knownTrack=id=>id==='auto'||Object.prototype.hasOwnProperty.call(music?.tracks||{},id);
+  const audioPrefs={music:intensity(audioStored?.music,oldAudioEnabled ? .7 : 0),
+    sfx:intensity(audioStored?.sfx,oldAudioEnabled ? .85 : 0),track:knownTrack(audioStored?.track)?audioStored.track:'auto'};
+  let audio=null, sfxMix=null, soundDialogOpen=false, audioReturn=null;
+  const audioInert=new Map();
   let musicScene, musicPaused;
   let autoSkill = readLocal(autoSkillKey,true)!==false, autoCasting=false;
   let autoWeapon=readLocal(autoWeaponKey,true)!==false,autoWeaponCasting=false;
@@ -6101,10 +6856,10 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   const buddyNames={scout:'星辉狐',guard:'盾壳獭',rail:'列阵甲',swarm:'蜂巢甲'};
   const goldBuddyNames={scout:'日耀星辉狐',guard:'金环盾壳獭',rail:'太阳列阵甲',swarm:'金蜂巢甲'};
   const bulletNames={bare:'星能弹',pulse:'脉冲弹',twin:'双管弹',arc:'连锁弹',corona:'贯穿弹',nova:'星蚀弹',
-    scatter:'晶簇散射',blade:'回旋飞刃',cannon:'重力炮弹',sword:'追敌飞剑',curse:'定向咒弹'};
+    scatter:'晶簇散射',blade:'回旋飞刃',cannon:'延爆重弹',sword:'追敌飞剑',curse:'定向咒弹'};
   const bulletUses={bare:'短程直射',pulse:'稳定直射',twin:'每轮额外 +1 发',arc:'连续跳向邻近目标',
-    corona:'穿过多名同线敌人',nova:'以命中目标为中心向敌群扩散',
-    scatter:'近距离扇形覆盖',blade:'飞刃折返命中多名目标',cannon:'炮弹命中后爆炸',
+    corona:'穿过多名同线敌人',nova:'普攻向邻敌坍缩 · 两波星蚀从天而降',
+    scatter:'近距离扇形覆盖',blade:'飞刃折返命中多名目标',cannon:'低频重弹 · 命中留下一次延迟爆发',
     sword:'飞剑主动追向敌人',curse:'定向咒弹 · 可斩杀生命不高于 18% 的普通敌人'};
   const formationOf=(count,role)=>role==='ENFJ'&&count>=16?'legion':count>=8?'salvo':count>=4?'cross':count>0?'single':'none';
   const formationNames={none:'未编队',single:'单路支援',cross:'交叉齐射',salvo:'三列贯射',legion:'军团齐射'};
@@ -6112,7 +6867,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     cross:'左右两路开火 · 8 人解锁三列贯射',salvo:'三路同时开火 · 中路可贯穿',legion:'五路同时开火 · 中路可贯穿'};
   const goldCompanionNote={
     scout:'日耀追猎 · 三道追踪星矢，命中跳弹',guard:'金环反冲 · 减伤后向敌方发射反击金环',
-    rail:'太阳贯城炮 · 宽幅贯穿重炮',swarm:'金蜂猎阵 · 五枚蜂群导弹分道追击'
+    rail:'太阳贯城炮 · 蓄力后重炮宽幅贯穿',swarm:'金蜂猎阵 · 分路、集蜂、落蜂三阵轮换'
   };
   const allyUses=(style,level=1,rarity)=>{
     const quality=StarEngine.companionTier(level,rarity), rank=allyTierRank[quality];
@@ -6120,7 +6875,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     const notes={
       scout:['自动攻击近敌','弯曲追踪','追踪并跳向附近敌人'],
       guard:['随队减伤','强化减伤','减伤后自动反击'],
-      rail:['单发高伤','重炮加速','贯穿同路敌人'],
+      rail:['低频蓄力 · 单发高伤','低频蓄力 · 重炮飞行加速','低频蓄力 · 贯穿同路敌人'],
       swarm:['左右各一发','两路分开索敌','三路追踪射击']
     };
     return (StarEngine.companionKit[style]?.[rank]||'支援')+' · '+(notes[style]?.[rank]||'自动支援');
@@ -6148,10 +6903,12 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   function face(role) { return imageFor[role]?.src || ''; }
   function roleColor(role) { return colorFamily[Math.max(0,roles.indexOf(role)) >> 2]; }
   function screenTo(next) {
+    if(soundDialogOpen)closeAudioSettings(false);
     screen = next;
     game.dataset.screen = next;
     themeColor.content = next === 'name' ? '#fbe8d5' : '#171419';
     toggle($('nameScreen'), next === 'name');
+    if(next==='name')showCheckpoint();
     toggle($('roleScreen'), next === 'role');
     toggle($('hud'), next === 'run');
     toggle($('bottom'), next === 'run');
@@ -6170,15 +6927,18 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     const scene=screen==='name'||screen==='role'?'title':screen==='run'&&s
       ?s.phase==='boss'?'boss':s.phase==='reward'?'boss':s.phase==='run'?'combat':null
       :null;
-    const frozen=Boolean(screen==='run'&&(paused||s?.phase==='reward'||s?.gate?.waiting));
+    const frozen=Boolean(screen==='run'&&((paused&&!soundDialogOpen)||s?.phase==='reward'||s?.gate?.waiting));
     if(frozen!==musicPaused&&frozen){musicPaused=frozen;music?.setPaused(true);}
     if(scene!==musicScene){musicScene=scene;music?.setScene(scene);}
     if(frozen!==musicPaused){musicPaused=frozen;music?.setPaused(false);}
   }
   function initAudio() {
-    if (!audioOn) return;
+    if (!audioPrefs.music&&!audioPrefs.sfx) return;
     try {
-      audio ??= new (window.AudioContext || window.webkitAudioContext)();
+      if(!audio||audio.state==='closed'){
+        audio=new (window.AudioContext || window.webkitAudioContext)();
+        sfxMix=audio.createGain();sfxMix.gain.value=audioPrefs.sfx;sfxMix.connect(audio.destination);
+      }
       if(music)void music.unlock(audio);
       else if(audio.state!=='running')void audio.resume().catch(()=>{});
     } catch {}
@@ -6190,7 +6950,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   document.addEventListener('click',unlockOnInput,true);
   document.addEventListener('keydown',unlockOnInput,true);
   function note(f1,f2,len,vol,kind,delay=0) {
-    if (!audioOn || !audio || audio.state !== 'running') return;
+    if (!audioPrefs.sfx||!sfxMix||audio?.state!=='running') return;
     try {
       const start = audio.currentTime+delay, osc=audio.createOscillator(), gain=audio.createGain();
       osc.type=kind;
@@ -6198,7 +6958,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       gain.gain.setValueAtTime(.0001,start);
       gain.gain.exponentialRampToValueAtTime(vol,start+.007);
       gain.gain.exponentialRampToValueAtTime(.0001,start+len);
-      osc.connect(gain);gain.connect(audio.destination);
+      osc.connect(gain);gain.connect(sfxMix);
+      osc.onended=()=>{osc.disconnect();gain.disconnect();};
       osc.start(start);osc.stop(start+len+.01);
     } catch {}
   }
@@ -6231,9 +6992,89 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     if(rank===5)note(784,1046,.27,.024,'sine',.26);
   }
   function audioLabel() {
-    $('mute').setAttribute('aria-pressed',String(audioOn));
-    $('mute').setAttribute('aria-label',audioOn?'关闭音乐和音效':'开启音乐和音效');
-    $('mute').firstElementChild.textContent = audioOn ? '♪' : '♬';
+    const silenced=!audioPrefs.music&&!audioPrefs.sfx;
+    for(const id of ['mute','audioLanding']){
+      const button=$(id);
+      button.dataset.silent=String(silenced);
+      button.title=silenced?'声音设置 · 已静音':'声音设置';
+      button.setAttribute('aria-label',button.title);
+    }
+  }
+  function applyAudioSettings() {
+    music?.setTrack?.(audioPrefs.track);
+    music?.setVolume?.(audioPrefs.music);
+    music?.setEnabled(audioPrefs.music>0);
+    if(sfxMix&&audio?.state!=='closed'){
+      sfxMix.gain.cancelScheduledValues(audio.currentTime);
+      sfxMix.gain.setTargetAtTime(audioPrefs.sfx,audio.currentTime,.025);
+    }
+    audioLabel();
+  }
+  function updateAudioStatus() {
+    const id=music?.getState()?.resolved, name=music?.tracks?.[id]?.name;
+    $('audioNow').textContent=audioPrefs.music>0?(name?'当前配乐 · '+name:'选曲即可试听'):'音乐已静音';
+  }
+  function openAudioSettings(button) {
+    if(soundDialogOpen||!(screen==='name'||screen==='run'))return;
+    if(screen==='run'&&(paused||!playOn(engine?.state)||engine.state.gate?.waiting))return;
+    if(damageOpen)closeDamage(false);
+    soundDialogOpen=true;audioReturn=button;
+    if(screen==='run'){paused=true;pointer=null;held.clear();}
+    audioReturn.setAttribute('aria-expanded','true');
+    const panel=$('audioScreen');
+    for(const node of game.children){
+      if(node===panel)continue;
+      audioInert.set(node,node.inert);node.inert=true;
+    }
+    toggle(panel,true);
+    syncMusic();initAudio();updateAudioStatus();
+    $('audioClose').focus({preventScroll:true});
+  }
+  function closeAudioSettings(restore=true) {
+    if(!soundDialogOpen)return;
+    writeLocal(soundSettingsKey,audioPrefs);
+    toggle($('audioScreen'),false);
+    soundDialogOpen=false;
+    for(const [node,inert] of audioInert)node.inert=inert;
+    audioInert.clear();
+    if(screen==='run'){paused=false;last=0;}
+    audioReturn?.setAttribute('aria-expanded','false');
+    if(restore)audioReturn?.focus({preventScroll:true});
+    audioReturn=null;syncMusic();
+  }
+  function bindAudioSettings() {
+    const descriptions={title:'星港出发',combat:'推进作战',boss:'首领交锋',
+      patrol:'稳拍巡航',breach:'推进强拍',eclipse:'压低重拍'};
+    const entries=[['auto',{name:'按场景自动切换'}],...Object.entries(music?.tracks||{})];
+    for(const [id,track] of entries){
+      const row=document.createElement('label'), radio=document.createElement('input'),
+        copy=document.createElement('span'), name=document.createElement('strong'), summary=document.createElement('small');
+      row.className='audio-track';radio.type='radio';radio.name='soundtrack';radio.value=id;radio.checked=id===audioPrefs.track;
+      name.textContent=track.name;
+      summary.textContent=id==='auto'?'首页、战斗和首领各有主题':track.bpm+' BPM · '+(descriptions[id]||'循环配乐');
+      radio.addEventListener('change',()=>{
+        if(!radio.checked)return;
+        audioPrefs.track=id;applyAudioSettings();initAudio();updateAudioStatus();writeLocal(soundSettingsKey,audioPrefs);
+      });
+      copy.append(name,summary);row.append(radio,copy);$('trackChoices').append(row);
+    }
+    for(const [key,inputId,outputId] of [['music','musicVolume','musicPercent'],['sfx','sfxVolume','sfxPercent']]){
+      const input=$(inputId), output=$(outputId);
+      const update=()=>{output.textContent=input.value+'%';};
+      input.value=Math.round(audioPrefs[key]*100);update();
+      input.addEventListener('input',()=>{
+        audioPrefs[key]=clamp(Number(input.value)/100);update();applyAudioSettings();initAudio();updateAudioStatus();
+      });
+      input.addEventListener('change',()=>{
+        writeLocal(soundSettingsKey,audioPrefs);
+        if(key==='sfx')sound('gateConverted');
+      });
+    }
+    $('mute').onclick=()=>openAudioSettings($('mute'));
+    $('audioLanding').onclick=()=>openAudioSettings($('audioLanding'));
+    $('audioClose').onclick=$('audioApply').onclick=()=>closeAudioSettings();
+    $('audioScreen').addEventListener('click',e=>{if(e.target===$('audioScreen'))closeAudioSettings();});
+    applyAudioSettings();
   }
   function bindRunControl(id, action) {
     const button=$(id);
@@ -6250,9 +7091,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       action();
     });
   }
-  music?.setEnabled(Boolean(audioOn));
-  bindRunControl('mute',()=>{audioOn=!audioOn;writeLocal(optionsKey,audioOn);music?.setEnabled(audioOn);initAudio();audioLabel();});
-  audioLabel();
+  bindAudioSettings();
   function toast(text, duration=2200) {
     $('toast').textContent = text; toggle($('toast'), true);
     clearTimeout(toastTimer);
@@ -6269,6 +7108,23 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     fx=combatFX(); toggle($('notice'),false);
     screenTo('name');
   }
+  function showCheckpoint(){
+    const save=readLocal(checkpointKey,null), info=StarEngine.inspectCheckpoint?.(save);
+    const button=$('continueCampaign');
+    toggle(button,Boolean(info));
+    if(info){
+      button.textContent='续战 · 星区 '+String(info.zone).padStart(2,'0');
+      button.title=info.name+' · '+info.role;
+    }
+  }
+  $('continueCampaign').onclick=()=>{
+    const save=readLocal(checkpointKey,null), info=StarEngine.inspectCheckpoint?.(save);
+    if(!info){showCheckpoint();return;}
+    activeRole=info.role;pickRole(info.role);loadoutNotes.clear();
+    engine=StarEngine.create({checkpoint:save,emit:receive});
+    attackFaceImage(info.role);
+    beginRun();initAudio();
+  };
   function pickRole(role) {
     activeRole=role;
     const index=roles.indexOf(role);
@@ -6332,6 +7188,13 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     lastGuard=lastCombo=weakHitT=lastChainSound=lastCritSound=-10;
     flashes.clear();damageLabels.clear();attacks.clear();landedSupplies.clear();gateFlashes.clear();arcs.length=orbitalImpacts.length=weaponEffects.length=0;
     fx=combatFX();
+    const {mission}=engine.state;
+    missionUntil=engine.state.time+3.5;
+    if(mission){
+      $('missionArc').textContent=mission.arc+' · 星区 '+String(mission.zone).padStart(2,'0');
+      $('missionTitle').textContent=mission.title;
+      $('missionBrief').textContent=mission.briefing;
+    }
     screenTo('run');updateUI(engine.state,true);
   }
   function pauseGame() {
@@ -6720,11 +7583,11 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         break;
       case 'weaponStrike':
         if(weaponEffects.length>=64)weaponEffects.shift();
-        weaponEffects.push({...event,at:s.time,
+        weaponEffects.push({...event,at:s.time,visualMeters:s.meters,
           origin:event.stage==='trail'&&event.style==='curse'?StarUnits.muzzle({...unit,shoot:1}):undefined});
         if(event.stage==='impact'){
-          const color=bulletColors[event.style]||'#a4f1ff';
-          if(event.style!=='sword')fx.emit(event.style==='cannon'||event.style==='curse'?'impact':'flip',
+          const color=event.role==='mech'?allyTone(event.style,event.tier):bulletColors[event.style]||'#a4f1ff';
+          if(event.style!=='sword')fx.emit(event.style==='cannon'||event.style==='curse'||event.delivery==='drop'?'impact':'flip',
             {x:point.x,y:point.y-7,color,scale:clamp(point.scale,.68,1.2)});
           if(event.style==='curse'){
             if(event.execute)fx.emit('callout',{x:clamp(point.x,33,view.w-33),y:point.y-36,color,text:'咒杀'});
@@ -6787,11 +7650,24 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         }else if(event.stage==='legion'){
           reinforcement={at:s.time,amount:event.count};
           fx.emit('combo',{x:unit.x,y:unit.y+20,color:StarTalents.presentation(s.role).color,scale:1.04});
+        }else if(['heal','counter','dodge','break','echo','pulse','shieldBreak','rally','focus','store'].includes(event.stage)){
+          const color=StarTalents.presentation(s.role).color;
+          const self=['heal','dodge','shieldBreak','rally','focus','store'].includes(event.stage);
+          const x=self?unit.x:point.x, y=self?unit.y-42:point.y-12;
+          fx.emit(event.stage==='counter'||event.stage==='echo'?'impact':event.stage==='break'?'coreBreak':'combo',
+            {x,y,color,scale:event.stage==='heal'?.77:1.20});
+          if(Number.isFinite(event.toZ)&&Number.isFinite(event.toX)){
+            const destination=p(event.toZ,event.toX);
+            fx.emit('shot',{x,y,toX:destination.x,toY:destination.y-16,color,scale:1.3});
+          }
+          const tag=event.stage==='heal'?'回血 +'+decimal(event.amount||0):event.text||({counter:'反击',dodge:'闪避',break:'击破',echo:'延迟爆发',pulse:'脉冲',shieldBreak:'护盾破裂',rally:'集结',focus:'锁定',store:'蓄存反击'})[event.stage];
+          if(tag)fx.emit('callout',{x:clamp(x,48,view.w-48),y:y-17,color,text:tag});
         }
         break;
       case 'boss':
         if(event.stage==='attack')bossAttackT=s.time;
-        if(event.stage==='start'){ notice(event.text,1.1);persist(s); }
+        if(event.stage==='start'){ notice(s.boss?.maneuver?event.text+' · '+s.boss.maneuver:
+          s.boss?.epithet?event.text+' · '+s.boss.epithet:event.text,1.75);persist(s); }
         if(event.stage==='impact')fx.emit('impact',{x:point.x,y:point.y,scale:.88});
         if(event.stage==='phase'||event.stage==='shellOpen')notice(event.text,1.30);
         if(event.stage==='weakOpen'||event.stage==='weakBreak'||event.stage==='weakHit'){
@@ -6879,6 +7755,16 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   playfield.addEventListener('lostpointercapture',()=>{pointer=null});
   const held=new Set();
   window.addEventListener('keydown',e=>{
+    if(soundDialogOpen){
+      if(e.code==='Escape'){e.preventDefault();closeAudioSettings();}
+      if(e.code==='Tab'){
+        const stops=[...$('audioScreen').querySelectorAll('button,input:not([type=radio]),input[type=radio]:checked')];
+        const first=stops[0], last=stops.at(-1), current=document.activeElement;
+        if(e.shiftKey&&current===first){e.preventDefault();last?.focus();}
+        else if(!e.shiftKey&&current===last){e.preventDefault();first?.focus();}
+      }
+      return;
+    }
     if(e.code==='Escape'&&damageOpen){closeDamage();e.preventDefault();return;}
     if(screen!=='run')return;
     if(e.code==='Escape'){
@@ -6925,6 +7811,9 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     syncMusic(s);
     const zone=zones[(s.zone-1)%4];
     $('zoneLabel').textContent='星区 '+String(s.zone).padStart(2,'0')+(view.w>=366?' · '+zone:'');
+    $('zoneLabel').title=s.mission?.title||zone;
+    const briefing=Boolean(s.mission&&s.time<missionUntil&&!s.boss&&!paused&&playOn(s));
+    toggle($('missionCard'),briefing);
     $('meters').firstChild.nodeValue=format(s.totalMeters);
     $('sectorMeters').textContent='区内 '+format(s.meters)+' 米';
     $('hp').textContent=format(s.hp);
@@ -6942,7 +7831,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     if(s.operation&&s.zone>=3){
       $('operation').textContent=s.operation.name;
       $('operation').title=s.operation.hint;
-      toggle($('operation'),!s.boss);
+      toggle($('operation'),!s.boss&&!briefing);
     }else toggle($('operation'),false);
     $('kills').textContent=s.kills;
     $('courseFill').style.width=clamp(s.meters/10000)*100+'%';
@@ -6990,7 +7879,9 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     $('skill').setAttribute('aria-disabled',String(!ready));
     $('skill').setAttribute('aria-label',s.skill.name+(casting?'，生效中':ready?'，可释放':'，冷却中'));
     toggle($('skillCast'),s.time-castAt<1.08&&!paused&&playOn(s));
-    $('skillState').textContent=s.skill.active>.005?'生效 '+Math.ceil(s.skill.active)+' 秒':ready?(autoSkill?'就绪':'可释放'):Math.ceil(s.skill.cd)+' 秒';
+    const talentDetail=s.role==='ESTP'&&s.skill.charges>0?' · 闪避 '+s.skill.charges:
+      s.role==='ISTJ'&&s.skill.stored>0?' · 蓄存 '+format(s.skill.stored):'';
+    $('skillState').textContent=s.skill.active>.005?'生效 '+Math.ceil(s.skill.active)+' 秒'+talentDetail:ready?(autoSkill?'就绪':'可释放'):Math.ceil(s.skill.cd)+' 秒';
     const ws=s.weaponSkill, weaponButton=$('weaponSkill'), gunColor=bulletColors[s.weaponStyle];
     const weaponReady=ws?.name&&ws.cd<=.005&&playOn(s)&&!paused&&!s.gate?.waiting;
     const weaponActive=ws?.active>.005;
@@ -7007,6 +7898,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     toggle($('bossbar'),Boolean(boss));
     if(boss){
       $('bossName').textContent=boss.name;
+      $('bossName').title=boss.epithet||boss.name;
+      $('bossbar').style.setProperty('--boss-color',boss.color||'#fca7db');
       const phase=['','Ⅰ','Ⅱ','Ⅲ'][boss.stageIndex]||'Ⅰ', core=boss.weakPoint;
       const weak=core?.state==='open',broken=core?.state==='broken';
       const shell=boss.shellFloor>0&&boss.hp<=boss.maxHp*boss.shellFloor+1;
@@ -7018,7 +7911,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       $('bossbar').dataset.mode=boss.warning?'danger':weak||broken?'weak':shell?'shell':'normal';
       $('bossFill').style.width=clamp(boss.hp/boss.maxHp)*100+'%';
     }
-    toggle($('notice'),s.time<noticeUntil && !paused && playOn(s));
+    toggle($('notice'),s.time<noticeUntil && !paused && playOn(s)&&!briefing);
     if(s.gate?.waiting&&!wasWaiting){
       closeDamage(false);
       $('refreshInfo').textContent=s.gate.gates.map(g=>g.label+' '+g.delta).join(' / ');
@@ -7116,10 +8009,17 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     }
   }
   function showResult(data){
+    const save=data.win&&engine?.checkpoint?.();
+    if(save)writeLocal(checkpointKey,save);
     persist(data);result={...data,best:records.best,zoneBest:records.sectors[data.zone]};
     screenTo('result');
-    $('resultTitle').textContent=data.win?'星区通关':'本局结束';
-    $('next').textContent=data.win?'继续下一星区':'重新出发';
+    $('resultTitle').textContent=data.campaignCleared?'主线完成':data.win?'星区通关':'本局结束';
+    $('next').textContent=data.campaignCleared?'继续深空远征':data.win?'继续下一星区':'重新出发';
+    const mission=data.mission;
+    $('resultMission').textContent=mission?(data.campaignCleared?'赫星航标网恢复，封锁解除。深空航道已经开放。':
+      data.win?'已夺回「'+mission.title+'」，击破 '+mission.boss.name:'抵达「'+mission.title+'」'):'';
+    toggle($('resultMission'),Boolean(mission));
+    $('resultScreen').classList.toggle('with-mission',Boolean(mission));
     const loot=data.bonus;
     if(loot){
       const rarity=tierNames[gateColors[loot.tier]?.[2]||1];
@@ -7385,6 +8285,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     }
     const {x,y}=aligned(pos,b.z), {x:tx,y:ty}=aligned(tail,tailZ);
     const glow=enemy?(blade?'#ff89c4':heavy?'#ff935f':'#ff617d'):
+      style.startsWith('talent')?StarTalents.presentation(s.role).color:
       bulletColors[style]||supportColors[style]||(b.critical?'#ffe09a':'#9fe0ff');
     if(!enemy&&style==='sword'){
       drawNormalSword(b,s,x,y,tx,ty,pos.scale,b.critical);
@@ -7909,6 +8810,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     const age=s.time-e.at, color=bulletColors[e.style]||'#91f1ff';
     const phase=e.stage;
     if(age<0||phase==='warning'&&age>(e.delay||.2))return;
+    if(['drop','mine','charge'].includes(e.delivery))return drawDeliveryEffect(e,s,age,ground);
     if(e.style==='sword'&&e.count===12)return drawSwordSkill(e,s,phase,age,ground);
     if(e.style==='curse')return drawCurseSkill(e,s,phase,age,ground);
     if(ground!==(phase==='warning'))return;
@@ -7941,6 +8843,51 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         ctx.beginPath();ctx.ellipse(0,0,rx*.71,ry*.69,0,0,Math.PI*2);ctx.stroke();
       }else if(phase==='warning'){
         ctx.beginPath();ctx.moveTo(-5,0);ctx.lineTo(5,0);ctx.moveTo(0,-4);ctx.lineTo(0,4);ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  function drawDeliveryEffect(e,s,age,ground){
+    const phase=e.stage, kind=e.delivery;
+    if(ground!==(phase==='warning'&&kind!=='charge'))return;
+    const color=e.role==='mech'?allyTone(e.style,e.tier):bulletColors[e.style]||'#9be3ff';
+    const start=e.initialMeters??e.castMeters??e.visualMeters??s.meters;
+    const z=kind==='charge'?(e.z||8):Math.max(3,(e.z||0)-(phase!=='impact'?Math.max(0,s.meters-start):0));
+    const pos=p(z,e.x||0), x=pos.x, y=pos.y;
+    const duration=phase==='warning'?e.delay||.50:phase==='trail'?e.duration||.25:.46;
+    const q=clamp(age/duration), span=Math.max(15,Math.abs(p(z,(e.x||0)+(e.radius||.38)).x-x));
+    ctx.save();ctx.translate(x,y);ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.strokeStyle=color;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=reduceMotion?0:11;
+    if(kind==='charge'){
+      const mech=allyModel(s,'mech'), muzzle=StarUnits.muzzle(mech), r=6+14*q;
+      ctx.translate(muzzle.x-x,muzzle.y-y);ctx.globalAlpha=.35+q*.5;ctx.lineWidth=2.2;
+      ctx.beginPath();ctx.ellipse(0,0,r,r*.49,0,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='#fff4c9';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,3+6*q,0,Math.PI*2);ctx.stroke();
+    }else if(phase==='warning'){
+      ctx.globalAlpha=.55+.35*q;ctx.lineWidth=2;
+      ctx.setLineDash(kind==='drop'?[7,3]:[3,4]);
+      ctx.beginPath();ctx.ellipse(0,0,span,span*.38,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      const r=span*(1-.56*q);
+      ctx.beginPath();ctx.ellipse(0,0,r,r*.38,0,0,Math.PI*2);ctx.stroke();
+      if(kind==='mine'){
+        ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(0,-5);ctx.lineTo(7,0);ctx.lineTo(0,5);ctx.closePath();ctx.fill();
+      }else{
+        ctx.beginPath();ctx.moveTo(-5,-10);ctx.lineTo(0,-2);ctx.lineTo(5,-10);ctx.stroke();
+      }
+    }else if(phase==='trail'&&kind==='drop'){
+      const rise=Math.max(118,view.h*.56), top=-rise, head=top+rise*Math.min(1,q*1.14), skew=e.style==='swarm'?((e.index??0)%3-1)*25:13;
+      ctx.globalAlpha=.93;ctx.lineWidth=e.style==='swarm'?8:13;
+      ctx.beginPath();ctx.moveTo(skew,top);ctx.lineTo(0,head);ctx.stroke();
+      ctx.strokeStyle='#f9f2ff';ctx.lineWidth=2.5;ctx.stroke();
+      ctx.globalAlpha=.50;ctx.strokeStyle=color;ctx.lineWidth=1.7;
+      for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(skew+side*7,top+19);ctx.lineTo(side*8,Math.min(1,head+7));ctx.stroke();}
+    }else if(phase==='impact'){
+      const r=Math.max(3,span*(.32+q*.84));ctx.globalAlpha=(1-q)*.95;ctx.lineWidth=3.1;
+      ctx.beginPath();ctx.ellipse(0,0,r,r*.41,0,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='#fff2f8';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,r*.58,r*.28,0,0,Math.PI*2);ctx.stroke();
+      for(let i=0;i<6;i++){
+        const a=i*Math.PI/3,dx=Math.cos(a)*r,dy=Math.sin(a)*r*.59;
+        ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(dx*.4,dy*.4);ctx.lineTo(dx,dy-14*(1-q));ctx.stroke();
       }
     }
     ctx.restore();
@@ -8056,7 +9003,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     ctx.save();
     if(breaking)ctx.globalAlpha=1-clamp(clearBeat.age/.28);
     const sway=clamp((enemy.x-(enemy.previousX??enemy.x))*68,-1,1);
-    StarEnemies.draw(ctx,{kind:enemy.kind,x:pos.x,y:baseY,size,widthScale,heightScale,t:s.time,lean:sway,
+    StarEnemies.draw(ctx,{kind:enemy.kind,frame:enemy.frame,color:enemy.color,x:pos.x,y:baseY,size,widthScale,heightScale,t:s.time,lean:sway,
       hit:breaking?1:clamp(1-(s.time-(flashes.get(enemy.id)??-10))*9),
       attack:clamp(1-(s.time-response)*3.9),windup,seed:Number(enemy.id.slice(1))});
     ctx.restore();
@@ -8128,7 +9075,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     const color=allyTone(event.style,event.rarity), gold=event.rarity==='gold';
     const y=pose.y-(event.role==='pet'?19:23), x=clamp(pose.x,58,view.w-58);
     fx.emit('combo',{x:pose.x,y,color,scale:gold?1.22:.88});
-    fx.emit('callout',{x,y:y-(event.style==='guard'?15:34),color,text:event.name});
+    fx.emit('callout',{x,y:y-(event.style==='guard'?15:34),color,text:event.name+(event.patternLabel?' · '+event.patternLabel:'')});
     if(gold){
       if(event.style==='rail')fx.emit('impact',{x:pose.x+8,y:y-12,color,scale:.82});
       if(event.style==='scout'||event.style==='swarm')
@@ -8298,7 +9245,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       const span=effect.stage==='warning'?(effect.delay||.2):effect.stage==='trail'?(effect.duration||(effect.style==='corona'?.54:.39)):
         ({curse:.53,sword:.27,corona:.53,nova:.58,cannon:effect.delay?.46:.27})[effect.style]||.39;
       if(age>span){weaponEffects.splice(i,1);continue;}
-      if(effect.stage!=='warning')objects.push({z:(effect.z||1)-1,draw:()=>drawWeaponEffect(effect,s)});
+      if(effect.stage!=='warning'||effect.delivery==='charge')objects.push({z:(effect.z||1)-1,draw:()=>drawWeaponEffect(effect,s)});
     }
     const shake=fx.shake();
     objects.push({z:0,draw:()=>{ctx.save();ctx.translate(shake.x,shake.y);squad(s);ctx.restore();}});
@@ -8516,8 +9463,11 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       land.title = '全屏';
       land.setAttribute('aria-label', '全屏');
       land.innerHTML = SVG_ENTER;
-      if (badge && badge.parentNode === heading) {
-        var tools = doc.createElement('div');
+      var tools = heading.querySelector('.landing-tools');
+      if (tools) {
+        tools.appendChild(land);
+      } else if (badge && badge.parentNode === heading) {
+        tools = doc.createElement('div');
         tools.className = 'landing-tools';
         heading.appendChild(tools);
         tools.appendChild(badge);
