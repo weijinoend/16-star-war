@@ -573,6 +573,10 @@ body.is-landscape-phone .rotate-hint .rh-sub { font-size:13px; font-weight:700; 
   #fsLanding svg { width:15px; height:15px }
 }
 
+/* --- 托管平台注入的悬浮条（Created by MiniMax Code）：不拦截页面点击，× 仍可点 --- */
+#minimax-floating-ball { pointer-events: none !important; }
+#minimax-floating-ball .minimax-close-icon { pointer-events: auto !important; }
+
 </style>
 </head>
 <body>
@@ -925,16 +929,21 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   const BASE_CRIT_DAMAGE = 160;
   const roundStat = n => Math.round(n * 100) / 100;
   const formatDelta = value => value === 0 ? '0' : value > 0 ? '+' + roundStat(value) : '−' + roundStat(Math.abs(value));
+  const openingDamageScale = totalMeters => .82 + .18 * clamp((Number(totalMeters)||0) / 3000, 0, 1);
   const weapons = Object.freeze(Object.fromEntries(Object.entries({
     bare:['掌心弹','green','短程单发','星火震荡','震开身前近处的敌人。',13,.30],
     pulse:['脉冲枪','green','高速直射，擅长点射充能门','超频脉冲','沿当前方向连发三束脉冲。',15,.73],
     scatter:['碎晶铳','green','较慢的近距三向散射','碎晶风暴','近距扇面内的敌人受到一次密集散射。',15,.35],
+    harpoon:['磁索枪','green','低频重矛贯穿纵列','磁索往返','磁矛贯穿前方后折返，再次撕开同一路径。',16,.72],
     twin:['双联枪','blue','双管分射','双路封锁','同时封锁左右两条射线，双线重叠时可以各命中一次。',17,.48],
     blade:['回旋刃','blue','穿行飞刃与跳斩','归刃轮舞','飞刃逐一跳向近处不同敌人，最多命中五个。',16,.64],
+    prism:['棱镜枪','blue','命中后折射到邻近目标','三棱折光','三束错位棱光依次扫过相邻三路，覆盖中路与两翼。',17,.64],
     arc:['弧光炮','purple','连续跳弹','雷网过载','以最近目标为起点，电弧连续跳向邻近敌人。',18,.55],
     cannon:['重力炮','purple','低频重弹命中后留下延时重力雷','重力奇点','锁定最密集的敌群引爆重力核心，随后向外扩散一道冲击环。',20,.92],
+    roulette:['命运轮铳','purple','每轮随机装填重弹、爆裂弹或追迹弹','三相裁决','依次打出重击、爆裂与直线贯穿三种命运弹。',19,.86],
     corona:['日冕炮','gold','高速长束，专打纵列与敌盾','日珥长矛','沿施放时的准线充能贯穿，再展开更宽的日珥灼穿敌阵。两段均能破盾。',20,.83],
     sword:['御星飞剑','gold','偏离准线也会自动索敌','万剑归星','三波共十二把星剑分路追敌，敌人较少时会集火。',21,1.23],
+    starfall:['坠星弓','gold','低频追踪星矢，命中贯穿','七曜星落','在前方目标间分配七枚星矢，依次从上空坠落并破盾。',22,1.34],
     nova:['星蚀炮','secret','低频坍缩弹在命中点向四周吸爆','星蚀裂点','标记前方敌群，从高处降下两轮星蚀。先砸中央，再扩大落击范围。',23,1.35],
     curse:['凤凰羽魔杖','secret','定向咒弹、残血斩杀与千伤汲取','阿瓦达索命咒','追踪一个目标，直接击败生命不超过35%的普通敌人；对首领造成高额伤害。',23,.63]
   }).map(([id,[name,rarity,trait,skillName,description,cooldown,duration]])=>[id,Object.freeze({
@@ -951,13 +960,15 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     return roundStat(Math.max(WEAPON_SKILL_MIN_COOLDOWN,base-.5*(level-1)));
   };
   const weaponSkillSpec=(style,rank)=>({...weapons[style].skill,cooldown:weaponSkillCooldown(style,rank)});
-  const starterPool = ['pulse','scatter','twin','blade','arc','cannon'];
+  const starterPool = ['pulse','scatter','harpoon','twin','blade','prism','arc','cannon','roulette'];
   const openingPool = starterPool.filter(style=>styleTiers[style]!=='purple');
-  const goldStyles = ['corona','sword'], secretStyles = ['nova','curse'];
+  const goldStyles = ['corona','sword','starfall'], secretStyles = ['nova','curse'];
   const rareStyles = [...goldStyles,...secretStyles];
   const damageSources = ['weapon','weaponSkill','talent','soldier','pet','mech'];
-  const weaponCadences={bare:[1,7],pulse:[1.18,7.2],scatter:[.82,4.8],twin:[1.04,6.3],blade:[.85,4.8],
-    arc:[.88,4.8],cannon:[.40,1.7],corona:[.79,4.1],sword:[.94,5.9],nova:[.56,2.6],curse:[.58,2.45]};
+  const targetRequiredTalents = new Set(['ENFP']);
+  const weaponCadences={bare:[1,7],pulse:[1.18,7.2],scatter:[.82,4.8],harpoon:[.46,2.05],twin:[1.04,6.3],blade:[.85,4.8],
+    prism:[.79,4.5],arc:[.88,4.8],cannon:[.40,1.7],roulette:[.54,2.55],corona:[.79,4.1],sword:[.94,5.9],
+    starfall:[.67,3.45],nova:[.56,2.6],curse:[.58,2.45]};
   const weaponCadence = (style, cadence) => {
     const [scale,limit]=weaponCadences[style]||weaponCadences.bare;
     const raw=cadence*scale, knee=limit*.74, room=limit-knee;
@@ -971,12 +982,16 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   const weaponNote = (style,rank) => ({
     pulse:rank>=4?'穿甲弹 · 射程 +'+weaponRange(rank)+' 米':rank===1?'稳定直射':'射程 +'+weaponRange(rank)+' 米',
     scatter:'扇形散射 · 密集近射',
+    harpoon:'低频磁矛 · 贯穿 '+(2+development(rank))+' 个目标',
     twin:rank>=6?'双管聚束':rank>=3?'双管加粗':rank===2?'双管增伤':'双管',
     blade:'回旋飞刃 · 跳斩 '+(2+development(rank))+' 次',
+    prism:'折射 '+(1+development(rank))+' 次 · 邻敌分光',
     arc:'连锁 '+Math.min(6,1+ricochets(rank))+' 次',
     cannon:'低频重弹 · 延迟爆炸 '+(28+4*development(rank))+' 米',
+    roulette:'随机弹仓 · 重击 / 爆裂 / 追迹',
     corona:'额外贯穿 '+(2+Math.min(rank-1,2)+development(rank))+' 个',
     sword:'自动索敌 · 贯穿 '+(1+development(rank))+' 个额外目标',
+    starfall:'追踪星矢 · 贯穿 '+(1+development(rank))+' 个额外目标',
     nova:'坍缩波及 '+(2+ricochets(rank))+' 个 · 特技从上方落下',
     curse:'残血普通敌人低于 18% 时可斩杀 · 普攻每 1,000 有效伤害回复 1 生命'
   }[style] || '');
@@ -1081,9 +1096,10 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     const style=state.weaponStyle;
     const rank=style==='bare'?0:Math.max(1,state.weaponRank||state.weapon||1);
     const improved=Math.max(0,rank-1), advanced=development(rank);
-    const modelRange=style==='pulse'?22+weaponRange(rank):({scatter:-27,twin:-8,blade:9,arc:5,cannon:46,sword:36,curse:40}[style]??0);
-    const weaponDamage=rank===0?4.8:({pulse:8.6,scatter:8.6,twin:7.3,blade:9.7,arc:8.1,cannon:18.3,
-      corona:13.1,sword:12.1,nova:13.4,curse:20.8}[style]??7.6)
+    const modelRange=style==='pulse'?22+weaponRange(rank):({scatter:-27,harpoon:31,twin:-8,blade:9,prism:14,arc:5,
+      cannon:46,roulette:24,sword:36,starfall:42,curse:40}[style]??0);
+    const weaponDamage=rank===0?4.8:({pulse:8.6,scatter:8.6,harpoon:16.4,twin:7.3,blade:9.7,prism:8.9,
+      arc:8.1,cannon:18.3,roulette:14.6,corona:13.1,sword:12.1,starfall:15.2,nova:13.4,curse:20.8}[style]??7.6)
       +2.45*Math.min(improved,2)+1.65*Math.max(0,improved-2)+.72*Math.max(0,rank-4)**1.45;
     const firepower=state.firepower||0;
     const progression=campaignPower(state.totalMeters);
@@ -1091,7 +1107,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     const power=baseDamage*(effects.power||1)*(effects.leaderPower||1);
     const baseDensity=ballisticDensity(state);
     const density=baseDensity+(style==='scatter'?2:style==='twin'?1:0);
-    const strength=(style==='twin'?(rank>=6?.95:rank>=2?.88:.78):({corona:1.25,cannon:1.61,nova:1.42,curse:1.16}[style]||1))*(density>=4?.93:1);
+    const strength=(style==='twin'?(rank>=6?.95:rank>=2?.88:.78):
+      ({harpoon:1.48,prism:.94,cannon:1.61,roulette:1.18,corona:1.25,starfall:1.34,nova:1.42,curse:1.16}[style]||1))*(density>=4?.93:1);
     const legionBonus=effects.legion||0, troops=state.soldiers+legionBonus;
     const legionTier=legionTierFor(passive,troops);
     const formation=legionTier===3?'legion':troops>=8?'salvo':troops>=4||effects.volley?'cross':troops?'single':'none';
@@ -1103,40 +1120,80 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     const petGrade=companionGrade[petTier], mechGrade=companionGrade[mechTier];
     const petPower=(state.petDisabled?0:state.pets)*(guard?2.9:3.3)*[1,1.04,1.09,1.18][petGrade];
     const companionPower=(effects.power||1)*(effects.companion||1)*(passive.pet||1);
+    const cadence=weaponCadence(style,state.cadence*(effects.cadence||1)*(passive.cadence||1));
+    const critChance=Math.min(85,(state.critChance??BASE_CRIT)+(effects.critChance||0)+(passive.critChance||0));
+    const critDamage=(state.critDamage??BASE_CRIT_DAMAGE)+(effects.critDamage||0)+(passive.critDamage||0);
+    const primaryDamage=power*strength;
+    const secondaryDamage=power*strength*((style==='twin'&&rank>=6?.68:.56)+(passive.secondary||0));
+    const petPeriod=(guard?[1.14,1.06,1,.96]:[.53,.48,.45,.44])[petGrade];
+    const mechPeriod=(swarm?[1.03,.98,.92,.87]:[1.68,1.54,1.46,1.39])[mechGrade];
+    const mechChannels=swarm?(mechGrade>=2?3:2):1;
+
+    // Direct talents already inherit weapon damage and firepower.  They also need a
+    // compressed share of cadence, extra lanes and expected critical damage, or they
+    // disappear from the damage report after the build comes online.
+    const expectedCrit=1+critChance/100*Math.max(0,critDamage/100-1);
+    const baseExpectedCrit=1+BASE_CRIT/100*(BASE_CRIT_DAMAGE/100-1);
+    const cadenceGain=Math.max(1,cadence/Math.max(EPS,weaponCadence(style,BASE_CADENCE)));
+    const ballisticGain=1+.72*Math.max(0,density-1);
+    const talentOutputGain=cadenceGain*ballisticGain*Math.max(1,expectedCrit/baseExpectedCrit);
+    const talentDamageGrowth=Math.min(18,1+.95*Math.max(0,talentOutputGain-1));
+
+    // Pets and mechs deliberately keep their different shot patterns.  A bounded,
+    // late-game catch-up multiplier only closes part of the widening firepower gap;
+    // it does not change cadence, range or the defensive identity of the guard pet.
+    const basePetDamage=petPower*progression;
+    const baseMechDamage=state.mechDisabled?0:state.mechs*(swarm?4.1:13.8)*[1,1.05,1.12,1.25][mechGrade]*progression;
+    const mechVolley=swarm?(mechChannels===3?2.64:2):1;
+    const baseSoldierDamage=channels?troopStrength*.76*progression/channels:0;
+    const baseSoldierDps=baseSoldierDamage*channels/(.38/supportCadenceFor({},legionTier));
+    const baseCompanionDps=baseSoldierDps+basePetDamage/petPeriod+baseMechDamage*mechVolley/mechPeriod;
+    const baselineCritChance=Math.min(85,(state.critChance??BASE_CRIT)+(passive.critChance||0));
+    const baselineCritDamage=(state.critDamage??BASE_CRIT_DAMAGE)+(passive.critDamage||0);
+    const baselineCrit=1+baselineCritChance/100*Math.max(0,baselineCritDamage/100-1);
+    const baselineCadence=weaponCadence(style,state.cadence*(passive.cadence||1));
+    const baselineSecondary=(style==='twin'&&rank>=6?.68:.56)+(passive.secondary||0);
+    const leaderBenchmark=baseDamage*strength*(1+baselineSecondary*Math.max(0,density-1))*baselineCadence*baselineCrit;
+    const catchupRamp=clamp(((Number(state.totalMeters)||0)-20000)/80000,0,1);
+    const catchupEnable=clamp(((Number(state.totalMeters)||0)-10000)/40000,0,1);
+    const offensiveCompanion=Boolean(state.soldiers||(state.pets&&!state.petDisabled&&!guard)||(state.mechs&&!state.mechDisabled));
+    const companionTarget=offensiveCompanion ? .18+.04*catchupRamp : .10+.02*catchupRamp;
+    const requiredCatchup=baseCompanionDps>EPS?leaderBenchmark*companionTarget/baseCompanionDps:1;
+    const companionCatchup=Math.min(10,Math.max(1,1+.82*catchupEnable*(requiredCatchup-1)));
+    const petDamage=basePetDamage*companionPower*companionCatchup;
+    const mechDamage=baseMechDamage*(effects.power||1)*(effects.mech||1)*(effects.companion||1)*(passive.mech||1)*companionCatchup;
     return {effects,passive,baseDamage,weaponDamage,firepower,progression,power,density,baseDensity,
       nextBallisticThreshold:firepowerBallisticThresholds[baseDensity-1]??null,rank,armorRank:state.armor,
       range:state.range+modelRange+(effects.reach||0)+(passive.reach||0),modelRange,
-      cadence:weaponCadence(style,state.cadence*(effects.cadence||1)*(passive.cadence||1)),bonusShots:effects.spread?2:0,
-      primaryDamage:power*strength,secondaryDamage:power*strength*((style==='twin'&&rank>=6?.68:.56)+(passive.secondary||0)),
-      critChance:Math.min(85,(state.critChance??BASE_CRIT)+(effects.critChance||0)+(passive.critChance||0)),
-      critDamage:(state.critDamage??BASE_CRIT_DAMAGE)+(effects.critDamage||0)+(passive.critDamage||0),
+      cadence,bonusShots:effects.spread?2:0,primaryDamage,secondaryDamage,critChance,critDamage,
+      talentDamageGrowth,companionCatchup,leaderBenchmark,
       weaponUpgradeLabel:weaponNote(style,rank),
       widthBonus:style==='twin'&&rank>=3?.035:0,
-      pierce:(effects.pierce||0)+(style==='corona'?2+Math.min(improved,2)+advanced:style==='pulse'?advanced:
-        style==='sword'?1+advanced:style==='blade'?1:0),
-      chainTargets:style==='arc'?Math.min(6,1+ricochets(rank)):style==='nova'?2+ricochets(rank):style==='blade'?2+advanced:0,
+      pierce:(effects.pierce||0)+(style==='corona'?2+Math.min(improved,2)+advanced:style==='harpoon'?2+advanced:
+        style==='starfall'?1+advanced:style==='pulse'?advanced:style==='sword'?1+advanced:style==='blade'?1:0),
+      chainTargets:style==='arc'?Math.min(6,1+ricochets(rank)):style==='nova'?2+ricochets(rank):
+        style==='prism'?1+advanced:style==='blade'?2+advanced:0,
       chainRange:style==='arc'?49+4*Math.min(improved,2)+5*advanced:style==='nova'?46+6*Math.min(improved,2)+7*advanced:
-        style==='blade'?40+4*advanced:0,
+        style==='prism'?55+4*Math.min(improved,2)+6*advanced:style==='blade'?40+4*advanced:0,
       chainWidth:(style==='arc'?.78+.04*Math.min(improved,2)+.025*advanced:style==='nova'?.62+.035*Math.min(improved,2)+.025*advanced:
-        style==='blade'?.64+.05*advanced:0)
+        style==='prism'?.86+.04*Math.min(improved,2)+.03*advanced:style==='blade'?.64+.05*advanced:0)
         +(passive.chainWidth||0),
-      splash:style==='cannon'?28+4*advanced:0, homing:style==='sword'?2.9:0, execute:style==='curse'?.18:0,
+      splash:style==='cannon'?28+4*advanced:0, homing:style==='sword'?2.9:style==='starfall'?3.25:0, execute:style==='curse'?.18:0,
       formation,channels,legionBonus,legionTier,supportCadence:supportCadenceFor(effects,legionTier),
-      soldierDamage:channels?(effects.power||1)*(effects.troopBoost||1)*(passive.soldiers||1)
+      soldierDamage:channels?(effects.power||1)*(effects.troopBoost||1)*(passive.soldiers||1)*companionCatchup
         *(troopStrength*(effects.volley?1.85:.76)+(effects.volley?5:0))*progression/channels:0,
-      petDamage:petPower*companionPower*progression,
-      spiritDamage:effects.spirit?(5+.24*(weaponDamage+firepower)+Math.min(19,Math.sqrt(state.petDisabled?0:state.pets)*2))*companionPower*progression:0,
-      mechDamage:state.mechDisabled?0:(effects.power||1)*state.mechs*(swarm?4.1:13.8)*[1,1.05,1.12,1.25][mechGrade]
-        *(effects.mech||1)*(effects.companion||1)*(passive.mech||1)*progression,
+      petDamage,
+      spiritDamage:effects.spirit?(5+.24*(weaponDamage+firepower)+Math.min(19,Math.sqrt(state.petDisabled?0:state.pets)*2))*
+        companionPower*progression*talentDamageGrowth:0,
+      mechDamage,
       guard:guard?petGuard(state.petLevel)+[0,.015,.03,.06][petGrade]:0,swarm:Boolean(swarm),
       petTier,mechTier,petGrade,mechGrade,
-      petPeriod:(guard?[1.14,1.06,1,.96]:[.53,.48,.45,.44])[petGrade],
-      mechPeriod:(swarm?[1.03,.98,.92,.87]:[1.68,1.54,1.46,1.39])[mechGrade],
+      petPeriod,mechPeriod,
       petRange:petRanges[petGrade],mechRange:mechRanges[mechGrade],
       petHoming:state.petStyle==='scout'?[0,.82,1.55,2.5][petGrade]:0,
       petChain:state.pets&&!state.petDisabled&&state.petStyle==='scout'?Math.max(0,petGrade-1,development(state.petLevel))+(petTier==='gold'?1:0):0,
       mechPierce:state.mechStyle==='rail'?Math.max(mechGrade>=2?1:0,development(state.mechLevel))+(mechTier==='gold'?2:0):0,
-      mechChannels:swarm?(mechGrade>=2?3:2):1,
+      mechChannels,
       armorReduction:1-armorScale(state.armor*(passive.armor||1))
     };
   }
@@ -1158,6 +1215,21 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       pulsePower:(1+.48*n+.102*n**1.47)*resilience**.68,
       operation:operations[n<2?n:2+(n-2)%3]
     };
+  }
+  function lateEnemyHealthFloor(state,elite=false) {
+    const start=10000, end=20000;
+    const progress=clamp(((Number(state.totalMeters)||0)-start)/(end-start),0,1);
+    if(progress<=0)return 0;
+    const ramp=progress*progress*(3-2*progress);
+    const profile=combatProfile({...state,skill:{...state.skill,active:0}});
+    const focusedDamage=profile.primaryDamage;
+    const averageCrit=1+Math.min(100,profile.critChance)/100*Math.max(0,profile.critDamage/100-1);
+    const volleyFactor=1+.16*Math.max(0,profile.density-1);
+    const focusedDps=focusedDamage*profile.cadence*averageCrit*volleyFactor;
+    // Preheat through the second sector instead of switching on at 20 km. At
+    // full strength a normal target survives about 1.6 s of focused leader fire;
+    // elites retain a longer window for support units and delayed skills.
+    return focusedDps*(elite?2.15:1.60)*ramp;
   }
 
   const themes = {
@@ -1225,7 +1297,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     const theme = themes[role];
     let count = 0, seedForRun, randomSeed, critSeed, companionSeed, accumulator, spawnDistance, gateDistance, shotTime, supportTime, looseIndex;
     let petSignatureAt=0, mechSignatureAt=0, petShotAt=0, mechShotAt=0, swarmPattern=null, swarmBag=[];
-    let nextBoss, gateCount, cleared, wave, nextInvuln, nextEnemyTell;
+    let nextBoss, gateCount, cleared, wave, nextInvuln, nextEnemyTell, talentAutoWaitSince=null, weaponAutoWaitSince=null;
     let sourceTotals, sourceDetails, armorSavedTotal, shieldAbsorbedTotal, enemyShieldTotal;
     let openingWaveTotals, reinforcementAt, lastEnemySpawnAt;
     const state = {};
@@ -1363,6 +1435,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       nextEnemyTell = state.time;
     }
     function reset() {
+      talentAutoWaitSince=null;
+      weaponAutoWaitSince=null;
       seedForRun = Number.isFinite(seed) ? seed | 0 : Math.floor(Math.random() * 0x100000000) | 0;
       randomSeed = seedForRun;
       critSeed = seedForRun ^ 0x64c74d91;
@@ -1451,7 +1525,12 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       if (key === 'cadence') return { green:.25, blue:.4, purple:.55, gold:.75 }[rarity] || .25;
       if (key === 'density') return rarity === 'gold' ? 2 : 1;
       if (key === 'maxHp') return Math.round((({blue:12,purple:20,gold:30}[rarity] ?? 12)+sector*6)*(passive.maxHp||1));
-      if (key === 'firepower') return Math.round((({green:2,blue:3,purple:5,gold:8}[rarity] ?? 2)+depth)*(1+.30*sector));
+      if (key === 'firepower') {
+        // Firepower still grows through the campaign, but its per-gate reward stops
+        // scaling without limit after the ballistic milestones have all unlocked.
+        const zoneScale=1+Math.min(2,.30*sector);
+        return Math.round((({green:2,blue:3,purple:5,gold:8}[rarity] ?? 2)+depth)*zoneScale);
+      }
       if (key === 'critChance') return ({green:4,blue:7,purple:11,gold:17}[rarity] ?? 4);
       if (key === 'critDamage') return ({green:13,blue:22,purple:35,gold:55}[rarity] ?? 13)+depth*4;
       if (companion[key]) return ({green:1,blue:1,purple:2,gold:3}[rarity] ?? 1)+(state[key]===0&&rarity==='blue'?1:0);
@@ -1851,9 +1930,9 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
 
     function launch({ owner, x, z, vx = 0, speed, damage, kind, radius = .1, pierce = 0, style, barrel, range = 330,
         secondary = false, rank, chainTargets, chainRange, chainWidth, splash, mine, homing, targetId, execute, supportTier, signature,
-        shred = false, critical = false }) {
+        ammo, shred = false, critical = false }) {
       const projectile = { id: nextId('p'), owner, kind, style, barrel, x, z, vx, speed, damage, radius, pierce, range, secondary,
-        rank,chainTargets,chainRange,chainWidth,splash,mine,homing,targetId,execute,supportTier,signature,
+        rank,chainTargets,chainRange,chainWidth,splash,mine,homing,targetId,execute,supportTier,signature,ammo,
         shred:shred||pierce>0||chainTargets>0,critical,hits: new Set() };
       state.projectiles.push(projectile);
       return projectile;
@@ -1868,9 +1947,11 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       const activeGate = state.gate?.gates.find(gate => gate.convertible && !gate.converted &&
         state.gate.z > 3 && state.gate.z <= range + 34 && Math.abs(gate.x - x) <= .28);
       const criticalRoll = () => rollWord(critSeed = (critSeed + 0x6D2B79F5) | 0)*100 < profile.critChance;
-      const near = (startX, width, end, speed, matches = () => true) => attackables.filter(enemy => enemy.hp > 0 && !enemy.removed &&
+      const near = (startX, width, end, speed, matches = () => true, leadTime = 0) => attackables.filter(enemy => enemy.hp > 0 && !enemy.removed &&
           matches(enemy) && Math.abs(enemy.x - startX) < width &&
-          (state.boss ? enemy.z - 11 <= end + 9 : (enemy.z - 5) * speed / (speed + Math.max(0, SPEED + enemy.speed)) <= end))
+          (state.boss ? enemy.z - 11 <= end + 9 :
+            (enemy.z - 5 - Math.max(0,SPEED + enemy.speed)*leadTime) * speed /
+              (speed + Math.max(0, SPEED + enemy.speed)) <= end))
         .reduce((best, target) => !best || target.z < best.z ? target : best, null);
       function shoot(startX, targetX, damage, kind, speed, localRadius = radius, pierce = 0, options = {}) {
         const end = options.range ?? 250;
@@ -1883,16 +1964,23 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         const endpoint = (targetX ?? target?.x ?? startX) + (options.spread || 0);
         const approaching = state.boss ? 0 : SPEED + (targetX === undefined && target ? target.speed : 0);
         const vx = (endpoint - startX) / Math.max(.16, ((depth ?? end) - 3) / (speed + approaching));
+        const outputDamage=(kind==='talentShot'||kind==='talentSupport')?damage*profile.talentDamageGrowth:damage;
         const critical = kind==='leader'&&criticalRoll();
-        launch({ owner:'player', x:startX, z:3, vx, speed, damage:critical?damage*profile.critDamage/100:damage,
+        launch({ owner:'player', x:startX, z:3, vx, speed, damage:critical?outputDamage*profile.critDamage/100:outputDamage,
           kind, radius:localRadius, pierce,critical,
           style:options.style, barrel:options.barrel, range:end, secondary:options.secondary,targetId:target?.id,...options.upgrade });
       }
       if (leader) {
-        const muzzleSpeed = {corona:300,nova:196,bare:192,cannon:122,blade:190,sword:250,curse:236,scatter:202}[style]??225;
-        const width = ({corona:.176,nova:.145,cannon:.22,blade:.14,sword:.082,curse:.09,scatter:.15}[style]??radius)+profile.widthBonus;
+        const rouletteAmmo=style==='roulette'?['heavy','burst','seeker'][Math.floor(rollWord((critSeed^count^Math.floor(state.time*120))|0)*3)]:null;
+        const muzzleSpeed = ({harpoon:148,prism:232,roulette:rouletteAmmo==='heavy'?151:rouletteAmmo==='seeker'?238:187,
+          starfall:254,corona:300,nova:196,bare:192,cannon:122,blade:190,sword:250,curse:236,scatter:202})[style]??225;
+        const width = (({harpoon:.18,prism:.125,roulette:rouletteAmmo==='heavy'?.20:.15,starfall:.105,
+          corona:.176,nova:.145,cannon:.22,blade:.14,sword:.082,curse:.09,scatter:.15})[style]??radius)+profile.widthBonus;
         const {rank,chainTargets,chainRange,chainWidth,pierce} = profile;
-        const upgrade = {rank,chainTargets,chainRange,chainWidth,splash:profile.splash,homing:profile.homing,execute:profile.execute};
+        const rouletteUpgrade=rouletteAmmo?{ammo:rouletteAmmo,
+          splash:rouletteAmmo==='burst'?30:0,homing:rouletteAmmo==='seeker'?2.35:0}:{};
+        const upgrade = {rank,chainTargets,chainRange,chainWidth,splash:profile.splash,homing:profile.homing,
+          execute:profile.execute,...rouletteUpgrade};
         const total = profile.density;
         for (let i = 0; i < total; i++) {
           const offset = i - (total - 1) / 2;
@@ -1900,8 +1988,11 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
             ? (offset===0?0:Math.sign(offset)*.105+offset*.055)
             : Math.abs(offset) > .5 ? offset * .135 : offset * .095;
           const secondary = Math.abs(offset) > .5;
-          shoot(clamp(x + offset * .017, -1, 1), activeGate?.x, secondary ? profile.secondaryDamage : profile.primaryDamage,
-            'leader', muzzleSpeed, width, pierce, { style, barrel:style === 'twin' ? i % 2 : undefined, range, spread, secondary,
+          const rouletteScale=rouletteAmmo==='heavy'?1.58:rouletteAmmo==='burst'?.91:rouletteAmmo==='seeker'?1.08:1;
+          const extraPierce=rouletteAmmo==='heavy'?1:0;
+          shoot(clamp(x + offset * .017, -1, 1), activeGate?.x,
+            (secondary ? profile.secondaryDamage : profile.primaryDamage)*rouletteScale,
+            'leader', muzzleSpeed, width, pierce+extraPierce, { style, barrel:style === 'twin' ? i % 2 : undefined, range, spread, secondary,
               upgrade:style==='cannon'?{...upgrade,mine:i===Math.floor((total-1)/2)}:upgrade });
         }
         if (effects.spread) {
@@ -1927,20 +2018,27 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         signal('supportShot',{x,z:3,role:'soldier',formation,style:formation,count:channels.length,legionBonus:profile.legionBonus});
       }
       if (petFire && state.pets && !state.petDisabled) {
-        petShotAt=state.time+profile.petPeriod/Math.min(1.45,profile.supportCadence);
         const petStyle=state.petStyle;
         const guard = petStyle === 'guard';
         const rank=petStyle?state.petLevel:0;
         const {petTier,petGrade,petHoming,petChain,petRange}=profile;
-        const skill=petTier==='gold'&&!guard&&state.time>=petSignatureAt&&attackables.some(e=>!e.removed&&e.z<petRange);
-        if(skill)petSignatureAt=state.time+5.2;
-        const offsets=skill?[0,-.22,.22]:[0];
-        offsets.forEach((offset,i)=>shoot(clamp(x-.17+offset*.17,-1,1),undefined,profile.petDamage*(i===0?1:.58),
-          'pet',guard?170:200,.17+petGrade*.015,0,{style:petStyle,spread:offset,range:petRange,upgrade:{rank,
-            homing:petHoming,chainTargets:petChain,chainRange:[36,38,44,54][petGrade],chainWidth:[.54,.54,.62,.74][petGrade],
-            supportTier:petTier,signature:skill}}));
-        signal('supportShot',{x,z:3,role:'pet',style:petStyle || 'scout',count:offsets.length,rank,chainTargets:petChain,rarity:petTier,
-          signature:skill,name:companionKit[petStyle||'scout'][petGrade]});
+        const speed=guard?170:200, startX=clamp(x-.17,-1,1);
+        const target=near(startX,petHoming?2.05:.57,petRange,speed);
+        const petGate=state.gate?.z>3&&state.gate.z<=petRange+34&&state.gate.gates.find(gate=>
+          gate.convertible&&!gate.converted&&Math.abs(gate.x-startX)<=.28);
+        if(!target&&!petGate)petShotAt=state.time+.14;
+        else {
+          petShotAt=state.time+profile.petPeriod/Math.min(1.45,profile.supportCadence);
+          const skill=petTier==='gold'&&!guard&&state.time>=petSignatureAt&&Boolean(target);
+          if(skill)petSignatureAt=state.time+5.2;
+          const offsets=skill?[0,-.22,.22]:[0];
+          offsets.forEach((offset,i)=>shoot(clamp(x-.17+offset*.17,-1,1),petGate?.x,profile.petDamage*(i===0?1:.58),
+            'pet',speed,.17+petGrade*.015,0,{style:petStyle,target,spread:offset,range:petRange,upgrade:{rank,
+              homing:petHoming,chainTargets:petChain,chainRange:[36,38,44,54][petGrade],chainWidth:[.54,.54,.62,.74][petGrade],
+              supportTier:petTier,signature:skill}}));
+          signal('supportShot',{x,z:3,role:'pet',style:petStyle || 'scout',count:offsets.length,rank,chainTargets:petChain,rarity:petTier,
+            signature:skill,name:companionKit[petStyle||'scout'][petGrade]});
+        }
       }
       if (support&&effects.spirit) {
         const spiritX=clamp(x-.23,-1,1);
@@ -1951,7 +2049,12 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       if ((mechFire||chargedRail) && state.mechs && !state.mechDisabled) {
         const swarm = state.mechStyle === 'swarm';
         const {mechTier,mechGrade,mechRange}=profile;
-        const nearby=attackables.filter(e=>!e.removed&&e.hp>0&&e.z>10&&e.z<mechRange).sort((a,b)=>a.z-b.z);
+        const speed=swarm?210:183+mechGrade*16;
+        const chargeDelay=mechTier==='gold'&&state.time>=mechSignatureAt ? .84 : [.54,.48,.44,.40][mechGrade];
+        const leadTime=swarm?0:chargedRail?0:chargeDelay;
+        const nearby=attackables.filter(e=>!e.removed&&e.hp>0&&e.z>10&&
+          (state.boss?e.z-11<=mechRange+9:
+            e.z-5-Math.max(0,SPEED+e.speed)*leadTime<=mechRange)).sort((a,b)=>a.z-b.z);
         const mechGate=activeGate&&state.gate.z<=mechRange+34?activeGate:null;
         if(chargedRail&&(swarm||mechTier!==chargedRail.tier))return;
         if(!chargedRail&&!nearby.length&&!mechGate){mechShotAt=state.time+.24;return;}
@@ -1959,8 +2062,12 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         if(!chargedRail)mechShotAt=state.time+profile.mechPeriod/Math.min(1.33,profile.supportCadence);
         if(skill&&!chargedRail)mechSignatureAt=state.time+(swarm?6.9:6.4);
         if(!swarm&&!chargedRail){
-          const delay=skill?.84:[.54,.48,.44,.40][mechGrade];
+          const delay=skill ? .84 : [.54,.48,.44,.40][mechGrade];
+          const startX=clamp(x+.19,-1,1);
+          const target=near(startX,.57,mechRange,speed,()=>true,delay);
+          if(!target&&!mechGate){mechShotAt=state.time+.24;return;}
           const mark={id:nextId('railCharge'),style:'rail',delivery:'charge',role:'mech',tier:mechTier,signature:skill,
+            targetId:target?.id,
             name:companionKit.rail[mechGrade],x:clamp(x+.19,-1,1),z:3,delay,at:state.time+delay};
           state.weaponStrikes.push(mark);
           signal('weaponStrike',{...mark,stage:'warning'});
@@ -1987,16 +2094,20 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
             return;
           }
         }
-        const speed = swarm ? 210 : 183+mechGrade*16;
         const damage = profile.mechDamage;
         const offsets = swarm ? skill?(pattern==='focus'?[-.23,-.11,0,.11,.23]:[-.38,-.19,0,.19,.38]):profile.mechChannels===3?[-.18,0,.18]:[-.13,.13] : [0];
         for (const offset of offsets) {
           const startX = clamp(x + .19 + .5*offset, -1, 1);
           const target=pattern==='focus'?nearby[0]:swarm && offset && !state.boss && near(x + offset * 2.35, .48, mechRange, speed,
             enemy => offset < 0 ? enemy.x < x : enemy.x >= x);
+          const railTarget=chargedRail&&near(startX,.57,mechRange,speed,
+            enemy=>enemy.id===chargedRail.targetId);
+          const fallbackTarget=chargedRail&&!swarm?near(startX,.57,mechRange,speed):null;
+          const selected=chargedRail&&!swarm?(railTarget||fallbackTarget):target;
+          if(chargedRail&&!swarm&&!selected&&!mechGate){mechShotAt=state.time+.24;return;}
           shoot(startX, swarm?undefined:mechGate?.x, damage*(swarm?(pattern==='focus'?.94:!offset?.64:Math.abs(offset)>.3?.64:1):skill?1.85:1),
             'mech', speed, swarm?.13:skill?.34:.19+mechGrade*.016,profile.mechPierce+(skill&&!swarm?2:0),
-            { style:state.mechStyle,target,barrel:Number(offset>=0),spread:target?0:offset,range:mechRange,upgrade:{rank:state.mechLevel,
+            { style:state.mechStyle,target:selected,barrel:Number(offset>=0),spread:selected?0:offset,range:mechRange,upgrade:{rank:state.mechLevel,
               homing:swarm?[0,0,1.25,skill?2.75:1.92][mechGrade]:0,supportTier:mechTier,signature:skill} });
         }
         signal('supportShot',{x,z:3,role:'mech',style:state.mechStyle || 'rail',count:offsets.length,rank:state.mechLevel,
@@ -2013,6 +2124,17 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     function damageEnemy(enemy, damage, kind, shred = false, critical = false, style, execute = false) {
       if (enemy.hp <= 0 || enemy.removed) return;
       const [source,detail]=attribution(kind,style);
+      const guidedOrArea=shred||execute||kind==='clear'||kind==='weaponSkill'||kind==='orbital'||kind==='pulse'||kind==='talentShot';
+      if((enemy.specials||[enemy.special]).includes('evasive')&&enemy.evasionCharges>0&&state.time>=enemy.evasionReadyAt&&!guidedOrArea){
+        enemy.evasionCharges--;
+        enemy.evasionReadyAt=state.time+.68;
+        const from=enemy.x, side=enemy.x>=state.x?1:-1;
+        enemy.x=enemy.anchorX=clamp(enemy.x+side*.31,-.88,.88);
+        signal('enemySpecial',{id:enemy.id,stage:'dodge',special:'evasive',x:enemy.x,z:enemy.z,fromX:from,
+          charges:enemy.evasionCharges,text:'相位闪避'});
+        return;
+      }
+      if(enemy.ambushPending&&kind!=='clear')damage*=.32;
       if (enemy.shellFloor > 0) {
         damage = Math.min(damage,Math.max(0,enemy.hp-enemy.maxHp*enemy.shellFloor));
         if (damage<=EPS) return;
@@ -2134,7 +2256,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     function spawnWave(maximum) {
       const scaling = zoneProfile(state.zone);
       const packed=wave===1||wave>1&&wave%3!==2;
-      const naturalQuantity=Math.min(8,(packed?4:2)+Math.floor(rng()*(wave<2?2:3))+Math.floor((state.zone-1)/2));
+      const naturalQuantity=state.zone===1&&state.totalMeters<3000&&wave===0?1+Math.floor(rng()*2)
+        :Math.min(8,(packed?4:2)+Math.floor(rng()*(wave<2?2:3))+Math.floor((state.zone-1)/2));
       const quantity = Math.min(maximum??naturalQuantity,Math.max(0,ENEMY_SOFT_LIMIT-state.enemies.length));
       const laneSet = shuffle([-.78, -.38, 0, .38, .78]);
       // Keep later waves beyond the longest ~313 m effective intercept reach, while
@@ -2145,6 +2268,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       const operation = state.operation.id;
       const variant = wave%3===0&&state.zone>=3 ? (state.zone>=5&&wave%6===3
         ? operations[2+((state.zone-2)%3)].id : operation) : undefined;
+      const specialChance=state.zone<3?0:Math.min(.48,.15+.018*(state.zone-3));
+      const specialIndex=quantity&&rng()<specialChance?Math.floor(rng()*quantity):-1;
       let heavy = false;
       for (let i = 0; i < quantity; i++) {
         let kind = 'drone';
@@ -2165,21 +2290,43 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
           if (heavy) kind = 'drone';
           heavy = true;
         }
+        let special=null, specials=[];
+        if(i===specialIndex){
+          const unlocked=state.zone===3?['assassin']:state.zone===4?['assassin','aegis']:['assassin','aegis','evasive'];
+          special=unlocked[Math.floor(rng()*unlocked.length)];
+          specials=[special];
+          const comboOdds=state.zone<7?0:Math.min(.35,.18+.015*(state.zone-7));
+          if(rng()<comboOdds){
+            const secondary=unlocked.filter(value=>value!==special);
+            if(secondary.length)specials.push(secondary[Math.floor(rng()*secondary.length)]);
+          }
+        }
+        const assassin=specials.includes('assassin'), aegis=specials.includes('aegis'), evasive=specials.includes('evasive');
         const config = enemyConfig[kind];
         const depth = 1+scaling.depthHp*clamp(state.meters/10000,0,1);
-        const maxHp = Math.round(config.hp*scaling.regularHp*depth*(elite ? 1.20 : 1));
-        const wardMax = elite==='bulwark' ? Math.round(maxHp*.58) : 0;
+        const baseHp = Math.round(config.hp*scaling.regularHp*depth*(elite ? 1.20 : 1));
+        const enduranceFloor=lateEnemyHealthFloor(state,elite);
+        const maxHp=Math.max(baseHp,Math.ceil(enduranceFloor));
+        const wardMax = aegis ? Math.round(maxHp*1.05) : elite==='bulwark' ? Math.round(maxHp*.58) : 0;
         const packIndex = cluster&&!elite ? i-(variant?1:0) : -1;
         const linked = packIndex>=0&&packIndex<=5;
         const x = elite ? (state.x>=0?-.62:.62)
           : linked ? cluster.x+[0,-.20,.20,-.38,.38,.09][packIndex]
           : i === 0 && wave % 4 !== 1 ? clamp(state.x + (rng() - .5) * .27, -.85, .85) : laneSet[i % laneSet.length];
-        const depthAtSpawn=linked ? cluster.z+packIndex*7+rng()*5
+        const depthAtSpawn=assassin?181+rng()*40:linked ? cluster.z+packIndex*7+rng()*5
           : spawnFront + i * 16 + rng() * 23;
-        state.enemies.push({ id: nextId('e'), kind, x, anchorX:x, age:0,z:depthAtSpawn,
-          hp: maxHp, maxHp, damage: config.damage*scaling.regularDamage,
+        const openingPressure=state.zone===1?openingDamageScale(state.totalMeters):1;
+        const spawnX=assassin?clamp(state.x+(rng()<.5?-.43:.43),-.86,.86):x;
+        const enemy={ id: nextId('e'), kind, x:spawnX, anchorX:spawnX, age:0,z:depthAtSpawn,
+          hp: maxHp, maxHp, damage: config.damage*scaling.regularDamage*openingPressure*
+            (assassin?1.28:evasive?1.14:aegis?1.08:1),
           speed: config.speed, fired: false, warning: null, variant:elite, ward:wardMax, wardMax,
-          clusterId:linked?cluster.id:undefined,chargeShield:elite==='overclock' });
+          clusterId:linked?cluster.id:undefined,chargeShield:elite==='overclock',special,specials,
+          ambushPending:assassin,ambushAt:state.time+.72,
+          evasionCharges:evasive?2:0,evasionReadyAt:state.time+.32 };
+        state.enemies.push(enemy);
+        if(special)signal('enemySpecial',{id:enemy.id,stage:'spawn',special,specials,x:enemy.x,z:enemy.z,
+          charges:enemy.evasionCharges,text:specials.map(value=>({assassin:'刺客',aegis:'重盾',evasive:'闪避'}[value])).join(' · ')+'单位'});
       }
       if(quantity){
         state.zoneEnemySpawns+=quantity;
@@ -2219,6 +2366,11 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       const speedScale = fx().enemySlow || 1;
       enemy.age = (enemy.age || 0) + dt * speedScale;
       enemy.z -= (distance + enemy.speed * dt) * speedScale;
+      if(enemy.ambushPending&&state.time>=enemy.ambushAt){
+        enemy.ambushPending=false;
+        enemy.speed=Math.max(enemy.speed,28);
+        signal('enemySpecial',{id:enemy.id,stage:'reveal',special:'assassin',x:enemy.x,z:enemy.z,text:'刺客现身'});
+      }
       if (enemy.kind === 'gunner') {
         const overclock = enemy.variant==='overclock';
         const second = overclock && enemy.firstFired;
@@ -2325,6 +2477,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         (1+later*(small?.47:1))*(endChapter?1.27:1));
       const operation = state.operation.id;
       const coreMax = Math.max(16,Math.round(maxHp*(small ? .065 : .056)*(operation==='bulwark'?1.24:1)));
+      const firstHunterRelief=state.zone===1&&small?.84:1;
       const baseDamage=(small?27:33)*scaling.bossDamage;
       const shieldGate=Boolean(kit&&(!small||state.zone>=4));
       state.boss = { id: nextId('b'), kind: nextBoss, name: identity?.name||(small?'裂隙巡猎者':'星环母舰'),
@@ -2332,7 +2485,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         maneuver:identity?.maneuver,orders:identity?.orders,
         endChapter,shieldGate,x: 0,z: 265,
         entry: { age: 0,duration: .85 }, chaseAge: 0, chaseZ:kit?.chase||(small?109:115),
-        hp: maxHp, maxHp, damage:Math.round(Math.min(Math.max(baseDamage,state.maxHp*(small?.14:endChapter?.28:.23)),state.maxHp*.54)),
+        hp: maxHp, maxHp, damage:Math.round(Math.min(Math.max(baseDamage,state.maxHp*(small?.14:endChapter?.28:.23)),state.maxHp*.54)*firstHunterRelief),
         warning: null, attackIn: small ? .37 : .42, attack: 0,
         stageIndex:1, stageAttacks:0, weakPoint:null, weakSerial:0, coreMax, coreHealth:[coreMax,coreMax],
         recovery:0, pending:null, phaseLock:0, operation,
@@ -2590,7 +2743,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         bullet.hits.add(enemy.id);
         signal('chain',{x:from.x,z:from.z,toX:enemy.x,toZ:enemy.z,style:bullet.style,rank:bullet.rank,supportTier:bullet.supportTier,
           targetId:enemy.id,hop:hop+1,critical:bullet.critical});
-        damageEnemy(enemy,bullet.damage*(nova?.69:bullet.style==='arc'?.72:.56)*.95**hop,bullet.kind,true,bullet.critical,bullet.style);
+        damageEnemy(enemy,bullet.damage*(nova?.69:bullet.style==='arc'?.72:bullet.style==='prism'?.67:.56)*.95**hop,
+          bullet.kind,true,bullet.critical,bullet.style);
         if (bullet.style!=='nova') from=enemy;
       }
     }
@@ -2799,7 +2953,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         statReward('firepower','弹道聚能器','提高每发基础伤害，达到火力里程碑时永久增加一条弹道',gainAmount('firepower','blue'),'blue'),
         statReward('critChance','精准校准晶片','提高每枚主武器弹丸成为暴击的概率',gainAmount('critChance','purple'),'purple'),
         statReward('critDamage','临界棱镜','提高领队武器暴击伤害',gainAmount('critDamage','purple'),'purple'),
-        ...['arc','cannon'].map(styleReward)
+        ...['harpoon','prism','arc','cannon','roulette'].map(styleReward)
       ]);
       const upgrades=[
         statReward('soldiers','星群信标','补充后排齐射',gainAmount('soldiers')*2+2,'purple'),
@@ -2926,37 +3080,77 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       return true;
     }
     function canAutoSkill() {
-      if ((state.phase!=='run'&&state.phase!=='boss')||state.gate?.waiting||state.skill.cd>EPS) return false;
+      if ((state.phase!=='run'&&state.phase!=='boss')||state.gate?.waiting||state.skill.cd>EPS){talentAutoWaitSince=null;return false;}
       const effects=skillSpec.effects;
       const nearby=state.enemies.filter(enemy=>!enemy.removed&&enemy.z<206);
       const soon=state.projectiles.some(p=>p.owner==='enemy'&&!p.removed&&p.z<74&&Math.abs(state.x-(p.x+p.vx*p.z/(p.speed+SPEED)))<.28);
       const danger=soon||Boolean(state.boss?.warning)||nearby.some(e=>e.z<65&&Math.abs(e.x-state.x)<.31);
-      if(effects.healingPulses)return state.hp/state.maxHp<.86||danger;
-      if(effects.dodgeCharges)return soon;
-      if(effects.storeGuard||effects.shield||effects.escortShield||effects.aurora)return danger;
-      if (effects.charge&&state.gate?.z<132&&state.gate.gates.some(g=>g.convertible&&!g.converted&&Math.abs(g.x-state.x)<.31)) return true;
-      if(state.boss)return state.boss.z<213&&!state.boss.removed&&!state.boss.entry;
-      return nearby.length>=2;
+      if(effects.healingPulses){talentAutoWaitSince=null;return state.hp/state.maxHp<.86||danger;}
+      if(effects.dodgeCharges){talentAutoWaitSince=null;return soon;}
+      if(effects.storeGuard||effects.shield||effects.escortShield||effects.aurora){talentAutoWaitSince=null;return danger;}
+      if (effects.charge&&state.gate?.z<132&&state.gate.gates.some(g=>g.convertible&&!g.converted&&Math.abs(g.x-state.x)<.31)){
+        talentAutoWaitSince=null;return true;
+      }
+      if(targetRequiredTalents.has(role)&&!hasTalentTarget()){talentAutoWaitSince=null;return false;}
+      if(state.boss){talentAutoWaitSince=null;return state.boss.z<213&&!state.boss.removed&&!state.boss.entry;}
+      if(nearby.length>=2||nearby.some(enemy=>enemy.special||enemy.variant)){
+        talentAutoWaitSince=null;return true;
+      }
+      if(!nearby.length){talentAutoWaitSince=null;return false;}
+      if(talentAutoWaitSince===null)talentAutoWaitSince=state.time;
+      return state.time-talentAutoWaitSince>=1.65;
     }
     function weaponTargets() {
       return (state.boss?[state.boss]:state.enemies).filter(enemy=>!enemy.removed&&enemy.hp>0&&enemy.z>8&&enemy.z<238)
         .sort((a,b)=>a.z-b.z);
     }
+    function bossAttackOpen(boss=state.boss) {
+      return !boss||(!boss.removed&&!boss.entry&&boss.hp>EPS&&boss.z>8&&
+        (boss.shellFloor<=0||boss.hp>boss.maxHp*boss.shellFloor+.1));
+    }
+    const weaponSkillWindows={
+      default:{depth:238,delay:.24},
+      bare:{depth:103,delay:.19,width:.56},scatter:{depth:126,delay:.19,width:.86},
+      pulse:{depth:209,delay:.12,width:.28},harpoon:{depth:238,delay:.48,width:.36},
+      twin:{depth:196,delay:.19,width:.47},prism:{depth:238,delay:.35},roulette:{depth:238,delay:.62},
+      corona:{depth:236,delay:.46,width:.46},blade:{depth:238,delay:.19},arc:{depth:238,delay:.19},
+      cannon:{depth:238,delay:.43},starfall:{depth:238,delay:1.18},nova:{depth:238,delay:.59},
+      sword:{depth:238,delay:.36},curse:{depth:238,delay:.41}
+    };
+    function weaponSkillTargets(style=state.weaponStyle) {
+      const window=weaponSkillWindows[style]||weaponSkillWindows.default;
+      const hostiles=state.boss?[state.boss]:state.enemies;
+      return hostiles.filter(enemy=>{
+        if(enemy.removed||enemy.hp<=EPS||enemy.z<=0)return false;
+        if(state.boss&&!bossAttackOpen())return false;
+        const approach=state.boss?0:Math.max(0,SPEED+(enemy.speed||0));
+        if(enemy.z-approach*window.delay>window.depth)return false;
+        return !window.width||Math.abs(enemy.x-state.x)<=window.width+(state.boss?.32:0);
+      }).sort((a,b)=>a.z-b.z);
+    }
     function weaponSkillReady() {
-      return (state.phase==='run'||state.phase==='boss')&&!state.gate?.waiting&&state.weaponSkill.cd<=EPS;
+      return (state.phase==='run'||state.phase==='boss')&&!state.gate?.waiting&&state.weaponSkill.cd<=EPS&&bossAttackOpen();
     }
     function canAutoWeaponSkill() {
-      if(!weaponSkillReady())return false;
+      if(!weaponSkillReady()){weaponAutoWaitSince=null;return false;}
       const style=state.weaponStyle;
-      if(state.boss)return !state.boss.removed&&!state.boss.entry&&
-        (state.boss.shellFloor<=0||state.boss.hp>state.boss.maxHp*state.boss.shellFloor+.1)&&
-        (['bare','scatter'].includes(style)?state.boss.z<116:state.boss.z<222);
-      const nearby=weaponTargets();
-      if(style==='bare'||style==='scatter')return nearby.some(e=>e.z<86&&Math.abs(state.x-e.x)<.58);
-      if(style==='corona')return nearby.some(e=>e.z<218&&Math.abs(state.x-e.x)<.43);
-      if(style==='pulse'||style==='twin')return nearby.some(e=>e.z<171&&Math.abs(state.x-e.x)<.51);
-      if(style==='curse')return nearby.some(e=>e.z<193&&(e.hp<=e.maxHp*.35||e.kind!=='drone'));
-      return nearby.length>=2||(style==='sword'&&nearby.some(e=>e.z<168));
+      const nearby=weaponSkillTargets(style);
+      if(!nearby.length){weaponAutoWaitSince=null;return false;}
+      if(state.boss){weaponAutoWaitSince=null;return true;}
+      if(style==='curse'&&!nearby.some(e=>e.hp<=e.maxHp*.35||e.kind!=='drone')){
+        if(weaponAutoWaitSince===null)weaponAutoWaitSince=state.time;
+        return state.time-weaponAutoWaitSince>=2.25;
+      }
+      if(['harpoon','prism','blade','arc','cannon','roulette','starfall','nova','sword'].includes(style)){
+        if(nearby.length>=2||nearby.some(e=>e.variant)||(style==='sword'&&nearby.some(e=>e.z<168))){
+          weaponAutoWaitSince=null;
+          return true;
+        }
+        if(weaponAutoWaitSince===null)weaponAutoWaitSince=state.time;
+        return state.time-weaponAutoWaitSince>=2.25;
+      }
+      weaponAutoWaitSince=null;
+      return true;
     }
     function curseTargets(enemies) {
       return enemies.slice().sort((a,b)=>{
@@ -3033,15 +3227,41 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       },null);
       const chosen=state.boss||enemies.find(enemy=>enemy.id===mark.targetId)||sorted[0];
       const hit=(enemy,power,shred=false)=>{
-        signal('weaponStrike',{id:mark.id,stage:'trail',style,x:mark.x,z:8,toX:enemy.x,toZ:enemy.z,targetId:enemy.id,name:mark.name});
+        if(!enemy||enemy.removed||enemy.hp<=EPS)return false;
+        signal('weaponStrike',{id:mark.id,stage:'trail',style,x:mark.x,z:8,toX:enemy.x,toZ:enemy.z,targetId:enemy.id,name:mark.name,ammo:mark.ammo});
         damageEnemy(enemy,power,'weaponSkill',shred,false,style);
+        return true;
       };
-      const beam=(from,width,depth,power,limit=Infinity)=>{
+      const beam=(from,width,depth,power,limit=Infinity,shred=style==='corona')=>{
         signal('weaponStrike',{...mark,x:from,z:7,stage:'trail',toX:from,toZ:depth,radius:width});
         for(const enemy of enemies.filter(e=>e.z<depth&&Math.abs(e.x-from)<=width+(e===state.boss ? .32 : 0)).slice(0,limit))
-          damageEnemy(enemy,power,'weaponSkill',style==='corona',false,style);
+          damageEnemy(enemy,power,'weaponSkill',shred,false,style);
       };
       if(style==='pulse')beam(mark.x,.28,209,mark.damage*.66,1);
+      else if(style==='harpoon'){
+        beam(mark.x,mark.index?.38:.30,238,mark.damage*(mark.index?1.48:1.24),Infinity,true);
+        if(mark.index)signal('weaponStrike',{...mark,x:mark.x,z:238,toX:mark.x,toZ:7,stage:'trail',returning:true});
+        signal('weaponStrike',{...mark,z:chosen?.z??154,stage:'impact'});
+        return;
+      }
+      else if(style==='prism'){
+        beam(mark.x,.20,238,mark.damage*(mark.index===1?1.10:.92),Infinity,true);
+        signal('weaponStrike',{...mark,z:chosen?.z??164,stage:'impact'});
+        return;
+      }
+      else if(style==='roulette'){
+        if(mark.ammo==='heavy'){
+          if(!hit(chosen,mark.damage*2.12,true))signal('weaponStrike',{...mark,x:mark.impactX??mark.x,
+            z:mark.impactZ??mark.z,stage:'impact',missed:true,text:'重弹落空'});
+        }
+        else if(mark.ammo==='burst'){
+          const center=chosen||{x:mark.impactX,z:mark.impactZ};
+          signal('weaponStrike',{...mark,x:center.x,z:center.z,stage:'impact',radius:.70,depth:60});
+          for(const enemy of enemies.filter(e=>Math.abs(e.x-center.x)<=.70&&Math.abs(e.z-center.z)<=60))
+            damageEnemy(enemy,mark.damage*1.24,'weaponSkill',true,false,style);
+        }else beam(mark.x,.32,238,mark.damage*1.46,Infinity,true);
+        return;
+      }
       else if(style==='corona') {
         const first=mark.index===0;
         beam(mark.x,first?.21:.46,236,mark.damage*(first?1.20:1.52));
@@ -3094,11 +3314,22 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     function activateWeaponSkill() {
       if(!weaponSkillReady())return false;
       const style=state.weaponStyle, spec=weaponSkillSpec(style,state.weaponRank);
+      const targets=weaponSkillTargets(style);
+      if(!targets.length)return false;
+      weaponAutoWaitSince=null;
       Object.assign(state.weaponSkill,spec,{cd:spec.cooldown,active:spec.duration});
       const profile=combatProfile(state);
       const damage=11+profile.baseDamage*1.25+2.5*Math.sqrt(state.zone);
-      const targets=weaponTargets();
       signal('weaponSkill',{skill:state.weaponSkill,style,x:state.x,z:0,text:spec.name});
+      if(style==='starfall'){
+        for(let index=0;index<7;index++){
+          const target=state.boss||targets[index%targets.length];
+          const timing=.52+index*.145;
+          stageDrop({style,index,timing,target,x:target.x,z:target.z,radius:.34+(index===6?.24:0),depth:34+(index===6?24:0),
+            damage:damage*(index===6?1.82:1.08),name:spec.name});
+        }
+        return true;
+      }
       if(style==='nova'){
         const target=state.boss||targets.slice().sort((a,b)=>{
           const crowd=t=>targets.filter(i=>Math.abs(i.x-t.x)<.65&&Math.abs(i.z-t.z)<48).length;
@@ -3128,7 +3359,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         }
         return true;
       }
-      const times={pulse:[.12,.33,.55],cannon:[.43,.78],corona:[.25,.46]};
+      const times={pulse:[.12,.33,.55],harpoon:[.22,.58],prism:[.16,.29,.42],cannon:[.43,.78],
+        roulette:[.18,.48,.78],corona:[.25,.46]};
       const castId=nextId('cast');
       const markTarget=style==='cannon'?targets.slice().sort((a,b)=>{
         const crowd=target=>targets.filter(i=>Math.abs(i.x-target.x)<.65&&Math.abs(i.z-target.z)<48).length;
@@ -3137,10 +3369,14 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       for(const [index,delay] of (times[style]||[.19]).entries()) {
         const target=markTarget;
         const [radius,depth]={cannon:index?[.91,83]:[.60,55],
-          corona:index?[.46,236]:[.21,236],scatter:[.86,44],bare:[.56,38]}[style]??[.31,35];
-        const mark={id:nextId('wx'),castId,style,index,x:state.x,z:target?.z??96,targetId:target?.id,
+          corona:index?[.46,236]:[.21,236],harpoon:index?[.38,238]:[.30,238],prism:[.20,238],
+          roulette:index===1?[.70,60]:[.32,238],scatter:[.86,44],bare:[.56,38]}[style]??[.31,35];
+        const prismOrigin=style==='prism'?clamp(state.x,-.58,.58):state.x;
+        const prismOffset=style==='prism'?[-.34,0,.34][index]:0;
+        const ammo=style==='roulette'?['heavy','burst','seeker'][index]:undefined;
+        const mark={id:nextId('wx'),castId,style,index,x:clamp(prismOrigin+prismOffset,-.92,.92),z:target?.z??96,targetId:target?.id,
           impactX:target?.x??state.x,impactZ:target?.z??96,castMeters:state.meters,
-          radius,depth,name:spec.name,damage,delay,at:state.time+delay};
+          radius,depth,name:spec.name,damage,ammo,delay,at:state.time+delay};
         state.weaponStrikes.push(mark);
         signal('weaponStrike',style==='corona'?{...mark,stage:'warning',z:8,toX:mark.x,toZ:236}
           :{...mark,stage:'warning',x:mark.impactX});
@@ -3178,7 +3414,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
           } else mark.z=Math.max(12,mark.z-distance);
           continue;
         }
-        const damage=44*zoneProfile(state.zone).pulsePower+.80*combatProfile(state).baseDamage;
+        const profile=combatProfile(state);
+        const damage=44*zoneProfile(state.zone).pulsePower+.80*profile.baseDamage*profile.talentDamageGrowth;
         if (tracksBoss) {
           mark.x=boss.x;
           mark.z=boss.z;
@@ -3195,6 +3432,10 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     function talentTargets() {
       return (state.boss?[state.boss]:state.enemies).filter(e=>!e.removed&&e.hp>EPS&&e.z>=0&&e.z<=248);
     }
+    function hasTalentTarget() {
+      return talentTargets().some(enemy=>enemy===state.boss?bossAttackOpen():
+        enemy.z<=235&&Math.abs(enemy.x-state.x)<=.82);
+    }
     function talentCue(stage,x,z,details={}) {
       signal('skillStrike',{role,stage,x,z,...details});
     }
@@ -3208,7 +3449,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       start=clamp(start,-1,1);
       const speed=235, approach=state.boss?0:SPEED+(target?.speed||0);
       const vx=target ? (target.x-start)*(speed+approach)/Math.max(26,target.z-3)+spread : spread;
-      return launch({owner:'player',kind:'talentShot',style,x:start,z:3,vx,speed,range,damage:power,
+      return launch({owner:'player',kind:'talentShot',style,x:start,z:3,vx,speed,range,
+        damage:power*combatProfile(state).talentDamageGrowth,
         radius,pierce,homing,targetId:target?.id});
     }
     function clearTalent(limit,depth,maxOffset=2) {
@@ -3233,7 +3475,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         const stored=state.skill.stored;
         state.skill.stored=0;
         if(!stored)return;
-        const power=base*.68+state.armor*profile.progression*.85+stored*1.95;
+        const power=(base*.68+state.armor*profile.progression*.85)*profile.talentDamageGrowth+stored*1.95;
         for(const e of targets)if(e.z<=158&&(e===state.boss||Math.abs(e.x-x)<=.54))damageEnemy(e,power,'talentShot',true);
         return talentCue('counter',x,0,{amount:stored,toX:front?.x??x,toZ:front?.z??145,text:'反击 '+stored});
       }
@@ -3269,7 +3511,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       }
       if(kind==='rhythm'){
         const range=[108,141,174,226][index], width=[.55,.68,.81,1.06][index];
-        const power=base*(index===3?1.32:.74)+zoneProfile(state.zone).pulsePower*(index===3?13:7);
+        const power=base*(index===3?1.32:.74)*profile.talentDamageGrowth+
+          zoneProfile(state.zone).pulsePower*(index===3?13:7);
         for(const e of targets)if(e.z<range&&(e===state.boss||Math.abs(e.x-x)<=width))damageEnemy(e,power,'pulse',index===3);
         talentCue('pulse',x,0,{index,radius:width,toZ:range,count:index+1,text:(index+1)+'/4'});
       }
@@ -3282,6 +3525,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     }
     function activateSkill() {
       if ((state.phase !== 'run' && state.phase !== 'boss') || state.gate?.waiting || state.skill.cd > EPS) return false;
+      if(targetRequiredTalents.has(role)&&!hasTalentTarget())return false;
       state.skill.cd = skillSpec.cooldown;
       state.skill.active = skillSpec.duration;
       const effects = skillSpec.effects;
@@ -3921,14 +4165,18 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   const armory={
     bare:{tip:-9,angle:.12,reach:43,tint:'#cfffff',edge:'#32aac8',body:'#2c6882'},
     pulse:{tip:-30,angle:.12,reach:47,tint:'#9affe0',edge:'#2cbf86',body:'#1b6352'},
+    harpoon:{tip:-47,angle:.15,reach:56,tint:'#8ffff1',edge:'#31a9ad',body:'#214f66'},
     twin:{tip:-36,angle:.14,reach:51,tint:'#9cdeff',edge:'#367ef0',body:'#274d9e'},
+    prism:{tip:-39,angle:.17,reach:54,tint:'#c8edff',edge:'#7e8dff',body:'#3e4c9b'},
     arc:{tip:-38,angle:.18,reach:54,tint:'#edc6ff',edge:'#a76cf6',body:'#5b328f'},
     corona:{tip:-43,angle:.19,reach:57,tint:'#fff0a9',edge:'#ffc85a',body:'#a4662e'},
     nova:{tip:-44,angle:.20,reach:58,tint:'#d4fcff',edge:'#92bfff',body:'#594596'},
     scatter:{tip:-30,angle:.18,reach:51,tint:'#ccff9e',edge:'#68d77c',body:'#235b4e'},
     blade:{tip:-30,angle:.28,reach:56,tint:'#b8f3ff',edge:'#42a3ff',body:'#283d80'},
     cannon:{tip:-43,angle:.16,reach:58,tint:'#f7b8ff',edge:'#ca7aff',body:'#532767'},
+    roulette:{tip:-42,angle:.18,reach:56,tint:'#ffd3fa',edge:'#d967df',body:'#5b326f'},
     sword:{tip:-51,angle:.23,reach:53,tint:'#fff1b1',edge:'#ffd356',body:'#a36031'},
+    starfall:{tip:-50,angle:.22,reach:57,tint:'#fff6b0',edge:'#ffb63f',body:'#6c3b86'},
     curse:{tip:-51,angle:.14,reach:56,tint:'#baffc8',edge:'#ffb561',body:'#673a3c'}
   };
   const loadouts=['bare','pulse','twin','arc','corona','nova'];
@@ -4316,6 +4564,14 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       if(p.shoot>.16)for(const x of [-6,0,6])flash(x,tip,5.9,p.shoot*.83);
       return;
     }
+    if(style==='harpoon'){
+      path('M-6 10L-7-16-12-21-10-30-5-34H5L10-30 12-21 7-16 6 10Z',metal,navy,2.1);
+      path('M-6-31L-3-46 0-55 3-46 6-31 3-23H-3Z',energy,navy,2);
+      path('M-13-35L-4-40-6-31-15-27ZM13-35L4-40 6-31 15-27Z',body,navy,1.5);
+      line([0,-52,0,-24],tint,1.8);oval(0,-21,5,5,body,tint,1.4);
+      if(p.shoot>.18)flash(0,tip,8.5,p.shoot);
+      return;
+    }
     if(style==='blade'){
       // Split crescent with visible negative space and a central pivot.
       path('M-4-4H4L6 10 3 15H-5L-6 10Z',metal,navy,2);
@@ -4328,6 +4584,14 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         oval(0,-21,20,15,null,tint,1.1*p.shoot,.14);
         flash(0,tip,5,p.shoot*.64);
       }
+      return;
+    }
+    if(style==='prism'){
+      path('M-5 10L-7-7-12-13-9-22-5-26H5L9-22 12-13 7-7 5 10Z',metal,navy,2);
+      path('M0-43L11-28 5-17H-5L-11-28Z',energy,navy,2);
+      path('M0-40L4-28 0-20-4-28Z',tint,edge,1.2);
+      for(const side of [-1,1])line([side*3,-21,side*12,-34,side*14,-42],edge,1.8);
+      if(p.shoot>.18)for(const side of [-1,0,1])flash(side*5,tip+Math.abs(side)*3,6.2,p.shoot*.82);
       return;
     }
     if(style==='cannon'){
@@ -4343,6 +4607,14 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       if(p.shoot>.2)flash(0,tip,10,p.shoot);
       return;
     }
+    if(style==='roulette'){
+      path('M-7 11L-8-8-13-13-11-25 11-25 13-13 8-8 7 11Z',metal,navy,2.1);
+      oval(0,-24,14,14,body,navy,2.2);oval(0,-24,9.5,9.5,'#2b244b',edge,1.6);
+      for(let i=0;i<6;i++){const a=i*Math.PI/3;oval(Math.cos(a)*6.2,-24+Math.sin(a)*6.2,2.1,2.1,i%3===0?tint:edge,navy,.65);}
+      path('M-9-34L-5-43H5L9-34 5-29H-5Z',energy,navy,1.7);
+      if(p.shoot>.18)flash(0,tip,9,p.shoot);
+      return;
+    }
     if(style==='sword'){
       // A floating spear-point blade separated from its gold firing hilt.
       path('M-4-3H4L5 12 0 15-5 12Z',metal,navy,1.8);
@@ -4356,6 +4628,14 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       });
       oval(0,-7,3.6,3.6,tint,body,1.3);
       if(p.shoot>.2)flash(0,tip,7.3,p.shoot,true);
+      return;
+    }
+    if(style==='starfall'){
+      path('M-4 13L-5-20 0-27 5-20 4 13 0 17Z',metal,navy,1.9);
+      path('M0-38C-17-35-18-21-15-8L-9-15-7-28 0-34 7-28 9-15 15-8C18-21 17-35 0-38Z',energy,navy,2.2);
+      line([-14,-10,0,-39,14,-10],tint,1.5);line([0,-50,0,-19],frost,1.3);
+      path('M0-54L4-47 0-43-4-47Z',tint,edge,1.1);
+      if(p.shoot>.18){oval(0,-38,13,8,null,tint,1.4*p.shoot);flash(0,tip,8,p.shoot,true);}
       return;
     }
     if(style==='curse'){
@@ -6813,13 +7093,16 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   const weaponPalette={
     bare:['#d4f8ff','#f5fdff','#509ac0'], pulse:['#55f0d0','#c0ffef','#159b98'],
     scatter:['#b9e955','#ebffad','#659729'], twin:['#6f9dff','#cfdeff','#3b69da'],
-    blade:['#65e7ff','#d5faff','#1b9cbe'], arc:['#bd83ff','#f0d7ff','#8b4ee3'],
-    cannon:['#f787cb','#ffe2f6','#a23c84'], corona:['#ff9a4e','#ffe2ac','#e35b29'],
-    sword:['#ffda70','#fff5c1','#d29a35'], nova:['#8d91ff','#d5d8ff','#514ab0'],
+    harpoon:['#4de3d5','#cffff8','#208994'], blade:['#65e7ff','#d5faff','#1b9cbe'],
+    prism:['#72b9ff','#e1efff','#6655d5'], arc:['#bd83ff','#f0d7ff','#8b4ee3'],
+    cannon:['#f787cb','#ffe2f6','#a23c84'], roulette:['#ed72e8','#ffd7fb','#823994'],
+    corona:['#ff9a4e','#ffe2ac','#e35b29'], sword:['#ffda70','#fff5c1','#d29a35'],
+    starfall:['#ffc74f','#fff6b0','#a65ab6'], nova:['#8d91ff','#d5d8ff','#514ab0'],
     curse:['#22ff69','#a9ffc5','#10bd56']
   };
   const bulletColors=Object.fromEntries(Object.entries(weaponPalette).map(([key,[color]])=>[key,color]));
-  const weaponIcons={bare:'✶',pulse:'▰',twin:'Ⅱ',arc:'ϟ',corona:'✷',nova:'✴',scatter:'⋮',blade:'◖',cannon:'◉',sword:'♢',curse:'✧'};
+  const weaponIcons={bare:'✶',pulse:'▰',scatter:'⋮',harpoon:'↟',twin:'Ⅱ',blade:'◖',prism:'△',arc:'ϟ',
+    cannon:'◉',roulette:'◈',corona:'✷',sword:'♢',starfall:'✦',nova:'✴',curse:'✧'};
   const pilotSize=102;
   // Keep cast titles readable on a phone without leaving them over the battle for a full skill cycle.
   const talentCastDisplay=1.65, weaponCastDisplay=1.75;
@@ -6876,6 +7159,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   const weaponCutArt={
     corona:{side:'right',grip:[124,194],angle:1.06,size:224},
     sword:{side:'left',grip:[104,205],angle:1.08,size:245},
+    starfall:{side:'left',grip:[112,206],angle:1.09,size:238},
     nova:{side:'right',grip:[135,207],angle:1.02,size:226},
     curse:{side:'left',grip:[126,214],angle:1.10,size:236}
   };
@@ -6930,12 +7214,15 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
   }
   const buddyNames={scout:'星辉狐',guard:'盾壳獭',rail:'列阵甲',swarm:'蜂巢甲'};
   const goldBuddyNames={scout:'日耀星辉狐',guard:'金环盾壳獭',rail:'太阳列阵甲',swarm:'金蜂巢甲'};
-  const bulletNames={bare:'星能弹',pulse:'脉冲弹',twin:'双管弹',arc:'连锁弹',corona:'贯穿弹',nova:'星蚀弹',
-    scatter:'晶簇散射',blade:'回旋飞刃',cannon:'延爆重弹',sword:'追敌飞剑',curse:'定向咒弹'};
+  const bulletNames={bare:'星能弹',pulse:'脉冲弹',scatter:'晶簇散射',harpoon:'磁索重矛',twin:'双管弹',
+    blade:'回旋飞刃',prism:'折光棱弹',arc:'连锁弹',cannon:'延爆重弹',roulette:'命运轮弹',
+    corona:'贯穿弹',sword:'追敌飞剑',starfall:'追踪星矢',nova:'星蚀弹',curse:'定向咒弹'};
   const bulletUses={bare:'短程直射',pulse:'稳定直射',twin:'每轮额外 +1 发',arc:'连续跳向邻近目标',
     corona:'穿过多名同线敌人',nova:'普攻向邻敌坍缩 · 两波星蚀从天而降',
-    scatter:'近距离扇形覆盖',blade:'飞刃折返命中多名目标',cannon:'低频重弹 · 命中留下一次延迟爆发',
-    sword:'飞剑主动追向敌人',curse:'定向咒弹 · 残血斩杀 · 普攻每 1,000 有效伤害回复 1 生命'};
+    scatter:'近距离扇形覆盖',harpoon:'低频重矛 · 贯穿纵列',blade:'飞刃折返命中多名目标',
+    prism:'命中后折射邻近目标',cannon:'低频重弹 · 命中留下一次延迟爆发',
+    roulette:'随机重击 / 爆裂 / 追迹',sword:'飞剑主动追向敌人',starfall:'低频追踪 · 命中贯穿',
+    curse:'定向咒弹 · 残血斩杀 · 普攻每 1,000 有效伤害回复 1 生命'};
   const formationOf=(count,role)=>role==='ENFJ'&&count>=16?'legion':count>=8?'salvo':count>=4?'cross':count>0?'single':'none';
   const formationNames={none:'未编队',single:'单路支援',cross:'交叉齐射',salvo:'三列贯射',legion:'军团齐射'};
   const formationUses={none:'4 人解锁交叉齐射',single:'单路开火 · 4 人解锁交叉齐射',
@@ -7598,7 +7885,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
             event.source==='weaponSkill'?s.weaponStyle:null);
         const supportTier=event.kind==='pet'?StarEngine.companionTier(s.petLevel,s.petRarity):
           event.kind==='mech'?StarEngine.companionTier(s.mechLevel,s.mechRarity):null;
-        const punch=['nova','rail','corona'].includes(style)?1.27:1;
+        const punch=['harpoon','roulette','starfall','nova','rail','corona'].includes(style)?1.27:1;
         const shownDamage=label&&event.damage>0?Math.max(1,int(event.damage)):null;
         fx.emit(event.critical?'critical':'hit',{x:point.x,y,amount:shownDamage,maxX:view.w,
           text:event.critical&&shownDamage!=null?format(shownDamage):undefined,
@@ -7634,6 +7921,17 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
           text:'破盾',scale:clamp(point.scale,.56,.82)});
         sound('coreBreak');
         break;
+      case 'enemySpecial': {
+        const tone={assassin:'#ff78bc',aegis:'#ffd66f',evasive:'#7cf5ff'}[event.special]||'#ffffff';
+        if(event.stage==='dodge'){
+          fx.emit('flip',{x:point.x,y:point.y-13,color:tone,scale:1.05});
+          fx.emit('callout',{x:clamp(point.x,45,view.w-45),y:point.y-31,color:tone,text:'闪避'});
+        }else{
+          fx.emit(event.stage==='reveal'?'impact':'callout',{x:point.x,y:point.y-12,color:tone,
+            text:event.text,scale:event.stage==='reveal'?clamp(point.scale,.70,1.05):.78});
+        }
+        break;
+      }
       case 'supportShot':
         supportResponse(s,event);
         break;
@@ -7687,7 +7985,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
           origin:event.stage==='trail'&&event.style==='curse'?StarUnits.muzzle({...unit,shoot:1}):undefined});
         if(event.stage==='impact'){
           const color=event.role==='mech'?allyTone(event.style,event.tier):bulletColors[event.style]||'#a4f1ff';
-          if(event.style!=='sword')fx.emit(event.style==='cannon'||event.style==='curse'||event.delivery==='drop'?'impact':'flip',
+          if(event.style!=='sword')fx.emit(event.style==='cannon'||event.style==='roulette'||event.style==='curse'||event.delivery==='drop'?'impact':'flip',
             {x:point.x,y:point.y-7,color,scale:clamp(point.scale,.68,1.2)});
           if(event.style==='curse'){
             if(event.execute)fx.emit('callout',{x:clamp(point.x,33,view.w-33),y:point.y-36,color,text:'咒杀'});
@@ -8374,7 +8672,8 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     const pos=p(b.z,b.x), enemy=b.owner==='enemy', leader=!enemy&&b.kind==='leader';
     const style=b.style||(leader?s.weaponStyle:b.kind==='pet'?s.petStyle||'scout':b.kind==='mech'?s.mechStyle||'rail':'single');
     const blade=enemy&&b.kind==='skimmer', heavy=enemy && b.kind!=='round'&&!blade;
-    const span=enemy?(heavy?20:blade?12:15):({bare:6,pulse:14,twin:12,arc:16,corona:24,nova:17,scatter:7,blade:12,cannon:26,sword:28,curse:19,
+    const span=enemy?(heavy?20:blade?12:15):({bare:6,pulse:14,harpoon:27,twin:12,prism:18,arc:16,cannon:26,
+      roulette:b.ammo==='heavy'?28:20,corona:24,sword:28,starfall:27,nova:17,scatter:7,blade:12,curse:19,
       scout:16,guard:9,rail:26,swarm:17,cross:13,salvo:21,legion:23,single:9}[style]||13);
     const tailZ=enemy?b.z+span:Math.max(3,b.z-span);
     const tail=p(tailZ,b.x-b.vx*(Math.abs(b.z-tailZ)/b.speed));
@@ -8404,28 +8703,30 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       drawSupportBullet(b,s,style,x,y,tx,ty,r,angle);
       return;
     }
-    if(leader&&['twin','blade','arc','cannon','corona','nova','curse'].includes(style)){
+    if(leader&&['harpoon','twin','blade','prism','arc','cannon','roulette','corona','starfall','nova','curse'].includes(style)){
       drawArmoryRound(b,s,style,x,y,tx,ty,r,angle,glow);
       return;
     }
     ctx.save();ctx.lineCap='round';ctx.strokeStyle=glow;ctx.fillStyle=glow;
     const tier=leader?(b.visualRank||s.weaponRank||0):0;
-    const width=enemy?(heavy?7.8:blade?3.7:4.7):({bare:1.9,pulse:3.2,twin:3.1,arc:3.1,corona:6.8,nova:4.6,scatter:1.9,blade:2.3,cannon:8.3,sword:4.4,curse:2.8,
+    const width=enemy?(heavy?7.8:blade?3.7:4.7):({bare:1.9,pulse:3.2,harpoon:6.1,twin:3.1,prism:3.6,arc:3.1,
+      cannon:8.3,roulette:b.ammo==='heavy'?8.6:b.ammo==='burst'?5.8:3.7,corona:6.8,starfall:4.8,nova:4.6,
+      scatter:1.9,blade:2.3,sword:4.4,curse:2.8,
       scout:3.1,guard:3.1,rail:7.4,swarm:3.9,cross:3,salvo:b.pierce?5.7:3.2,legion:b.pierce?6:3.7}[style]||2.5);
     ctx.shadowColor=glow;ctx.shadowBlur=Math.max(4,r*1.9);
     ctx.lineWidth=Math.max(1,pos.scale*width*(tier>=8?1.35:tier>=4?1.18:1));
     ctx.beginPath();ctx.moveTo(tx,ty);
     if(style==='arc'&&!enemy){
       ctx.lineTo((tx+x)*.52-r*1.12,ty+(y-ty)*.36);ctx.lineTo((tx+x)*.5+r*.86,ty+(y-ty)*.63);
-    }else if(['scout','swarm','nova','blade','curse'].includes(style)&&!enemy){
+    }else if(['scout','swarm','prism','starfall','nova','blade','curse'].includes(style)&&!enemy){
       const bend=reduceMotion?0:Math.sin(s.time*24+b.x*4)*r*1.4*trail;
       ctx.quadraticCurveTo((x+tx)/2+bend,(y+ty)/2,x,y);
     }
     ctx.lineTo(x,y);ctx.stroke();
     ctx.shadowBlur=0;ctx.strokeStyle=enemy?'#ffedc7':'#f6ffff';ctx.lineWidth*=.42;ctx.stroke();
     ctx.translate(x,y);ctx.rotate(angle);ctx.strokeStyle=glow;
-    if(!enemy&&['scatter','blade','cannon','sword','curse'].includes(style)){
-      weaponTip(style,r,s.time,glow);
+    if(!enemy&&['scatter','harpoon','blade','prism','cannon','roulette','sword','starfall','curse'].includes(style)){
+      weaponTip(style,r,s.time,glow,b.ammo);
     }else if(blade||(!enemy&&['swarm','rail','corona','nova','salvo','legion'].includes(style))){
       const long=(style==='rail'||style==='corona'?1.9:1.22)*r;
       ctx.fillStyle=blade?'#fff0ed':style==='nova'?'#bb9aff':style==='swarm'?'#fce1ff':'#fff6d8';
@@ -8459,7 +8760,18 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
         ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.beginPath();build();ctx.stroke();
       };
       const direct=()=>{ctx.moveTo(tail,0);ctx.lineTo(.25,0);};
-      if(style==='arc'){
+      if(style==='harpoon'){
+        trace(1.14,gradient,direct);trace(.28,'#d9fff5c9',()=>{ctx.moveTo(tail*.88,0);ctx.lineTo(.25,0);});
+        for(const d of [-1,1])trace(.19,gradient,()=>{ctx.moveTo(tail*.54,d*.45);ctx.lineTo(tail*.25,d*.86);ctx.lineTo(0,0);});
+      }else if(style==='prism'){
+        for(const d of [-1,0,1])trace(d? .27:.58,gradient,()=>{ctx.moveTo(tail,d*.75);ctx.lineTo(.25,0);});
+      }else if(style==='roulette'){
+        trace(b.ammo==='heavy'?1.48:b.ammo==='burst'?.92:.57,gradient,direct);
+        if(b.ammo==='burst')for(const d of [-1,1])trace(.25,gradient,()=>{ctx.moveTo(tail*.60,0);ctx.lineTo(tail*.18,d*1.25);ctx.lineTo(0,0);});
+      }else if(style==='starfall'){
+        trace(.63,gradient,direct);
+        for(const d of [-1,1])trace(.25,gradient,()=>{ctx.moveTo(tail,d*1.4);ctx.quadraticCurveTo(tail*.42,-d*.6,0,0);});
+      }else if(style==='arc'){
         const lightning=()=>{ctx.moveTo(tail,0);ctx.lineTo(tail*.73,.9);ctx.lineTo(tail*.54,-.65);
           ctx.lineTo(tail*.29,.45);ctx.lineTo(0,0);};
         trace(.72,gradient,lightning);trace(.22,'#f4ccffa6',lightning);
@@ -8491,9 +8803,9 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     const shape=points=>{
       ctx.beginPath();points.forEach(([a,v],i)=>i?ctx.lineTo(a,v):ctx.moveTo(a,v));ctx.closePath();ctx.fill();ctx.stroke();
     };
-    if(['blade','cannon','curse'].includes(style)){
+    if(['harpoon','blade','prism','cannon','roulette','starfall','curse'].includes(style)){
       ctx.save();ctx.scale(1/r,1/r);
-      weaponTip(style,r,s.time,color);
+      weaponTip(style,r,s.time,color,b.ammo);
       ctx.restore();
     }else if(style==='twin'){
       shape([[1.26,0],[.65,-.47],[-.72,-.47],[-1,0],[-.72,.47],[.65,.47]]);
@@ -8556,7 +8868,7 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     }
     ctx.restore();
   }
-  function weaponTip(style,r,time,color){
+  function weaponTip(style,r,time,color,ammo){
     ctx.save();ctx.scale(r,r);
     ctx.strokeStyle=color;ctx.fillStyle='#f8fff4';ctx.lineWidth=.25;ctx.lineJoin='round';
     const shape=points=>{
@@ -8566,18 +8878,35 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       shape([[1.2,0],[0,-.57],[-.7,0],[0,.57]]);
       ctx.fillStyle=color;
       for(const side of [-1,1])shape([[-.26,side*.74],[-.8,side*1.1],[-1.29,side*.73],[-.82,side*.47]]);
+    }else if(style==='harpoon'){
+      shape([[2.4,0],[.43,-.55],[-.36,-.25],[-1.35,-.72],[-.94,0],[-1.35,.72],[-.36,.25],[.43,.55]]);
+      ctx.strokeStyle='#d9fff7';ctx.beginPath();ctx.moveTo(-.73,0);ctx.lineTo(2.05,0);ctx.stroke();
     }else if(style==='blade'){
       if(!reduceMotion)ctx.rotate(time*12);
       ctx.beginPath();ctx.moveTo(1.28,-.89);ctx.bezierCurveTo(-1.9,-1.34,-1.97,1.08,.92,1.12);
       ctx.bezierCurveTo(-.47,.63,-.61,-.18,1.28,-.89);ctx.fill();ctx.stroke();
+    }else if(style==='prism'){
+      ctx.fillStyle=weaponPalette.prism[1];shape([[1.45,0],[.18,-.88],[-.97,0],[.18,.88]]);
+      ctx.strokeStyle=weaponPalette.prism[2];ctx.beginPath();ctx.moveTo(-.72,0);ctx.lineTo(.18,-.62);ctx.lineTo(.18,.62);ctx.closePath();ctx.stroke();
     }else if(style==='cannon'){
       ctx.fillStyle='#482641';ctx.beginPath();ctx.ellipse(0,0,1.6,1.15,0,0,Math.PI*2);ctx.fill();ctx.stroke();
       ctx.strokeStyle='#fff6e9';ctx.beginPath();ctx.ellipse(0,0,.88,.71,0,0,Math.PI*2);ctx.stroke();
       ctx.fillStyle='#fff1ff';ctx.beginPath();ctx.arc(.26,0,.4,0,Math.PI*2);ctx.fill();
+    }else if(style==='roulette'){
+      ctx.fillStyle='#3b214f';ctx.beginPath();ctx.arc(0,0,1.19,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.strokeStyle=weaponPalette.roulette[1];for(let i=0;i<6;i++){
+        const a=i*Math.PI/3;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*1.04,Math.sin(a)*1.04);ctx.stroke();
+      }
+      const core=ammo==='heavy'?'#fff0a8':ammo==='burst'?'#ff9edc':ammo==='seeker'?'#b8f2ff':['#fff0a8','#ff9edc','#b8f2ff'][Math.floor(time*5)%3];
+      ctx.fillStyle=core;ctx.beginPath();ctx.arc(.24,0,.37,0,Math.PI*2);ctx.fill();
     }else if(style==='sword'){
       shape([[2.63,0],[.62,-.60],[-1,-.38],[-1.05,-.9],[-1.39,-.9],[-1.39,-.23],[-2.06,-.23],
         [-2.06,.23],[-1.39,.23],[-1.39,.9],[-1.05,.9],[-1,.38],[.62,.60]]);
       ctx.beginPath();ctx.moveTo(-.85,0);ctx.lineTo(2.2,0);ctx.stroke();
+    }else if(style==='starfall'){
+      ctx.fillStyle=weaponPalette.starfall[1];
+      shape([[2.45,0],[.43,-.36],[-.12,-.98],[-.56,-.31],[-1.56,0],[-.56,.31],[-.12,.98],[.43,.36]]);
+      ctx.strokeStyle='#fffce1';ctx.beginPath();ctx.moveTo(-1.2,0);ctx.lineTo(2.1,0);ctx.stroke();
     }else if(style==='curse'){
       ctx.fillStyle=weaponPalette.curse[1];
       shape([[1.54,0],[.38,-.36],[.02,-.92],[-1.35,-1.18],[-.55,-.31],[-1.02,0],[-.55,.31],[-1.35,1.18],[.02,.92],[.38,.36]]);
@@ -8787,8 +9116,9 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
     const x=a.x,y=a.y-(e.z<10?29:16*a.scale),tx=b.x,ty=b.y-16*b.scale;
     const length=Math.hypot(tx-x,ty-y);
     if(length<.1)return;
-    const q=clamp(age/(style==='corona'?.54:.34)), opacity=1-q;
-    const w=style==='corona'?(e.index===0?9+6*(1-q):15+13*(1-q)):style==='twin'?6:style==='arc'?7:4;
+    const q=clamp(age/(style==='corona'?.54:style==='harpoon'?.52:.34)), opacity=1-q;
+    const w=style==='corona'?(e.index===0?9+6*(1-q):15+13*(1-q)):style==='harpoon'?8:
+      style==='roulette'?(e.ammo==='heavy'?10:e.ammo==='burst'?7:4):style==='twin'?6:style==='arc'?7:style==='prism'?5:4;
     const color=bulletColors[style]||'#91f1ff';
     ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(ty-y,tx-x));
     ctx.lineJoin='round';ctx.lineCap='round';ctx.globalAlpha=opacity;
@@ -8798,7 +9128,25 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       draw();ctx.stroke();
     };
     const straight=()=>{ctx.moveTo(0,0);ctx.lineTo(length,0);};
-    if(style==='corona'){
+    if(style==='harpoon'){
+      stroke(w,color,straight);stroke(2.2,'#eafff7',straight);
+      for(const side of [-1,1])stroke(1.6,color,()=>{
+        ctx.moveTo(length*.18,0);ctx.lineTo(length*.42,side*10);ctx.lineTo(length*.68,0);
+      });
+      ctx.translate(length,0);weaponTip('harpoon',5.6,s.time,color);
+    }else if(style==='prism'){
+      const lane=(e.index??1)-1;
+      stroke(w,color,straight);stroke(1.4,'#f2f6ff',straight);
+      for(const side of [-1,1])stroke(1.2,side===lane?'#fff5ff':color,()=>{
+        ctx.moveTo(length*.35,0);ctx.lineTo(length,side*11);
+      });
+    }else if(style==='roulette'){
+      const ammo=e.ammo||'seeker';
+      stroke(w,color,straight);stroke(ammo==='heavy'?2.4:1.3,'#fff4ff',straight);
+      if(ammo==='burst')for(const side of [-1,1])stroke(1.4,color,()=>{
+        ctx.moveTo(length*.45,0);ctx.lineTo(length*.72,side*13);ctx.lineTo(length,0);
+      });
+    }else if(style==='corona'){
       const n=Math.min(7,Math.max(3,Math.floor(length/25)));
       stroke(w,'#ff8d473c',straight);stroke(w*.48,e.index===0?'#ffec97dc':'#ffad5cd9',straight);stroke(w*.18,'#fff9c7',straight);
       for(const side of [-1,1]){
@@ -9114,6 +9462,27 @@ window.StarAttackPortraits=Object.freeze({"ENFJ":"data:image/webp;base64,UklGRoT
       hit:breaking?1:clamp(1-(s.time-(flashes.get(enemy.id)??-10))*9),
       attack:clamp(1-(s.time-response)*3.9),windup,seed:Number(enemy.id.slice(1))});
     ctx.restore();
+    if(enemy.special&&size>13){
+      const traits=enemy.specials||[enemy.special];
+      const tone={assassin:'#ff78bc',aegis:'#ffd66f',evasive:'#7cf5ff'}[enemy.special];
+      const mid=baseY-size*.54, r=size*.42;
+      ctx.save();ctx.translate(pos.x,mid);ctx.strokeStyle=tone;ctx.fillStyle=tone;ctx.lineWidth=1.5;
+      if(traits.includes('assassin')){
+        ctx.globalAlpha=enemy.ambushPending?.42:.94;
+        for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*r*.20,-r*.84);ctx.lineTo(side*r*.92,0);ctx.lineTo(side*r*.24,r*.78);ctx.stroke();}
+      }
+      if(traits.includes('aegis')&&enemy.ward>0){
+        ctx.strokeStyle='#ffd66f';ctx.fillStyle='#ffd66f';
+        ctx.globalAlpha=.72;ctx.beginPath();ctx.arc(0,0,r,Math.PI*.76,Math.PI*2.24);ctx.stroke();
+        const w=Math.max(14,r*2);round(-w*.5,-r-6,w,3,1,'#211a27ee');round(-w*.5,-r-6,w*enemy.ward/enemy.wardMax,3,1,'#ffd66f');
+      }
+      if(traits.includes('evasive')){
+        ctx.strokeStyle='#7cf5ff';ctx.fillStyle='#7cf5ff';ctx.globalAlpha=.94;
+        for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*r*.18,-r*.62);ctx.lineTo(side*r*.72,0);ctx.lineTo(side*r*.18,r*.62);ctx.stroke();}
+        for(let i=0;i<(enemy.evasionCharges||0);i++)ctx.fillRect(-5+i*7,-r-7,4,3);
+      }
+      ctx.restore();
+    }
     if(enemy.variant&&size>16){
       const accent=enemy.variant==='bulwark'?'#ffdc92':enemy.variant==='overclock'?'#f8c3ff':'#ffb194';
       const mid=baseY-size*.52, r=size*.44;
